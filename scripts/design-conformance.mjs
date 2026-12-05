@@ -8,6 +8,7 @@ import {
   MANAGED_START,
   currentDesignSha,
   expectedLock,
+  parseConsumerArgument,
   readJson,
   resolveConsumerIntegration,
   sha256,
@@ -74,12 +75,12 @@ function parseArgs(argv) {
     args.splice(formatIndex, 2)
     format = value
   }
-  const index = args.indexOf('--consumer')
-  if (index === -1 || !args[index + 1] || args[index + 1].startsWith('--')) {
-    throw new Error(`Usage: pnpm conformance --consumer <path containing ${CONFIG_NAME}> [--format json]`)
-  }
-  if (args.length !== index + 2) throw new Error('Unexpected conformance arguments')
-  return { consumerPath: args[index + 1], format }
+  const consumerPath = parseConsumerArgument(
+    args,
+    `Usage: pnpm conformance --consumer <path containing ${CONFIG_NAME}> [--format json]`,
+    'Unexpected conformance arguments',
+  )
+  return { consumerPath, format }
 }
 
 const isCli = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)

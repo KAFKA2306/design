@@ -9,6 +9,7 @@ import {
   MANAGED_START,
   expectedLock,
   formatJson,
+  parseConsumerArgument,
   readJson,
   resolveConsumerIntegration,
   resolveWithin,
@@ -89,19 +90,15 @@ export function syncConsumer(consumerPath) {
   }
 }
 
-function parseConsumerArg(argv) {
-  const index = argv.indexOf('--consumer')
-  if (index === -1 || !argv[index + 1] || argv[index + 1].startsWith('--')) {
-    throw new Error(`Usage: pnpm sync --consumer <path containing ${CONFIG_NAME}>`)
-  }
-  if (argv.length !== index + 2) throw new Error('Unexpected sync arguments')
-  return argv[index + 1]
-}
-
 const isCli = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (isCli) {
   try {
-    const result = syncConsumer(parseConsumerArg(process.argv.slice(2)))
+    const consumerPath = parseConsumerArgument(
+      process.argv.slice(2),
+      `Usage: pnpm sync --consumer <path containing ${CONFIG_NAME}>`,
+      'Unexpected sync arguments',
+    )
+    const result = syncConsumer(consumerPath)
     const operations = [...result.deleted.map((file) => `deleted ${file}`), ...result.changed.map((file) => `updated ${file}`)]
     console.log(operations.length === 0 ? 'design sync: no changes' : `design sync:\n${operations.join('\n')}`)
   } catch (error) {

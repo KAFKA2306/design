@@ -211,3 +211,12 @@ export function assertPinnedToCurrentDesign(config) {
   }
   return head
 }
+
+export function parseConsumerArgument(args, usage, unexpected) {
+  const index = args.indexOf('--consumer')
+  if (index === -1 || !args[index + 1] || args[index + 1].startsWith('--')) {
+    throw new Error(usage)
+  }
+  if (args.length !== index + 2) throw new Error(unexpected)
+  return args[index + 1]
+}
