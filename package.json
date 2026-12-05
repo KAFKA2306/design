@@ -5,7 +5,6 @@
   "packageManager": "pnpm@11.25.0",
   "scripts": {
     "dev": "vite",
-    "tokens:validate": "node scripts/validate-tokens.mjs",
     "tokens:build": "node scripts/build-tokens.mjs",
     "tokens:check": "node scripts/check-generated.mjs",
     "content:validate": "node scripts/content-contract.mjs fixtures/content/contract-example.json",
