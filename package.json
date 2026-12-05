@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "tokens:build": "node scripts/build-tokens.mjs",
-    "tokens:check": "node scripts/check-generated.mjs",
+    "tokens:check": "node scripts/build-tokens.mjs --check",
     "content:validate": "node scripts/content-contract.mjs fixtures/content/contract-example.json",
     "violations:validate": "node scripts/violation-contract.mjs",
     "sync": "node scripts/design-sync.mjs",
