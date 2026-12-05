@@ -63,8 +63,9 @@ export function structuredViolationBundleFromConformanceErrors(errors) {
 const isCli = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isCli) {
   try {
-    if (!process.argv[2] || process.argv.length !== 3) throw new Error('Usage: pnpm violations:validate -- <json-file>');
-    const input = JSON.parse(await readFileAsync(process.argv[2], 'utf8'));
+    const files = process.argv.slice(process.argv[2] === '--' ? 3 : 2);
+    if (files.length !== 1) throw new Error('Usage: pnpm violations:validate <json-file>');
+    const input = JSON.parse(await readFileAsync(files[0], 'utf8'));
     const errors = validateViolationBundle(input);
     if (errors.length) {
       console.error(JSON.stringify({ status: 'INVALID', errors }, null, 2));

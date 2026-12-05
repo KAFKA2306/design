@@ -124,5 +124,5 @@ test('rejects unknown conformance criteria instead of inventing an expectation',
 test('violation validator CLI fails loudly when no input file is supplied', () => {
   const result = spawnSync(process.execPath, ['scripts/violation-contract.mjs'], { cwd: root, encoding: 'utf8' });
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /Usage: pnpm violations:validate -- <json-file>/);
+  assert.match(result.stderr, /Usage: pnpm violations:validate <json-file>/);
 });
