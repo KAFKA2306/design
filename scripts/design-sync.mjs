@@ -7,13 +7,10 @@ import {
   MANAGED_END,
   MANAGED_SOURCES,
   MANAGED_START,
-  assertPinnedToCurrentDesign,
-  buildIntegrationBlock,
-  buildResolvedManifest,
   expectedLock,
   formatJson,
-  loadConsumerConfig,
   readJson,
+  resolveConsumerIntegration,
   resolveWithin,
   validateLock,
 } from './adoption-contract.mjs'
@@ -64,15 +61,7 @@ function removeObsoleteManagedFiles(consumerRoot, oldLock, currentPaths, deleted
 }
 
 export function syncConsumer(consumerPath) {
-  const consumerRoot = path.resolve(consumerPath)
-  if (!fs.existsSync(consumerRoot) || !fs.statSync(consumerRoot).isDirectory()) {
-    throw new Error(`Consumer directory does not exist: ${consumerRoot}`)
-  }
-
-  const { config } = loadConsumerConfig(consumerRoot)
-  assertPinnedToCurrentDesign(config)
-  const resolved = buildResolvedManifest(consumerRoot, config)
-  const integration = buildIntegrationBlock(consumerRoot, config, resolved.managedFiles)
+  const { consumerRoot, config, resolved, integration } = resolveConsumerIntegration(consumerPath)
   if (!fs.existsSync(integration.cssEntryPath)) throw new Error(`Configured CSS entry is missing: ${config.cssEntry}`)
 
   const lockPath = path.join(consumerRoot, LOCK_NAME)

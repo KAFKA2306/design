@@ -137,14 +137,15 @@ export function buildResolvedManifest(consumerRoot, config) {
     const sourcePath = path.join(DESIGN_ROOT, source)
     if (!fs.existsSync(sourcePath)) throw new Error(`Canonical managed source is missing: ${source}`)
     const targetPath = resolveWithin(consumerRoot, path.join(config.managedDir, target), `managed target ${target}`)
+    const bytes = fs.readFileSync(sourcePath)
     return {
       source,
       sourcePath,
       target,
       targetPath,
       consumerPath: toPosix(path.relative(consumerRoot, targetPath)),
-      content: fs.readFileSync(sourcePath, 'utf8'),
-      sha256: sha256(fs.readFileSync(sourcePath)),
+      content: bytes.toString('utf8'),
+      sha256: sha256(bytes),
     }
   })
 
@@ -167,6 +168,18 @@ export function buildIntegrationBlock(consumerRoot, config, managedFiles) {
   })
   const block = `${MANAGED_START}\n${imports.join('\n')}\n${MANAGED_END}`
   return { cssEntryPath, block, blockHash: sha256(block) }
+}
+
+export function resolveConsumerIntegration(consumerPath) {
+  const consumerRoot = path.resolve(consumerPath)
+  if (!fs.existsSync(consumerRoot) || !fs.statSync(consumerRoot).isDirectory()) {
+    throw new Error(`Consumer directory does not exist: ${consumerRoot}`)
+  }
+  const { config } = loadConsumerConfig(consumerRoot)
+  assertPinnedToCurrentDesign(config)
+  const resolved = buildResolvedManifest(consumerRoot, config)
+  const integration = buildIntegrationBlock(consumerRoot, config, resolved.managedFiles)
+  return { consumerRoot, config, resolved, integration }
 }
 
 export function configHash(config) {

@@ -6,13 +6,10 @@ import {
   LOCK_NAME,
   MANAGED_END,
   MANAGED_START,
-  assertPinnedToCurrentDesign,
-  buildIntegrationBlock,
-  buildResolvedManifest,
   currentDesignSha,
   expectedLock,
-  loadConsumerConfig,
   readJson,
+  resolveConsumerIntegration,
   sha256,
   stableStringify,
   toPosix,
@@ -26,13 +23,7 @@ function push(errors, rule, filePath, message) {
 }
 
 export function checkConsumer(consumerPath) {
-  const consumerRoot = path.resolve(consumerPath)
-  if (!fs.existsSync(consumerRoot) || !fs.statSync(consumerRoot).isDirectory()) throw new Error(`Consumer directory does not exist: ${consumerRoot}`)
-
-  const { config } = loadConsumerConfig(consumerRoot)
-  assertPinnedToCurrentDesign(config)
-  const resolved = buildResolvedManifest(consumerRoot, config)
-  const integration = buildIntegrationBlock(consumerRoot, config, resolved.managedFiles)
+  const { consumerRoot, config, resolved, integration } = resolveConsumerIntegration(consumerPath)
   const expected = expectedLock(consumerRoot, config, resolved, integration)
   const errors = []
 
