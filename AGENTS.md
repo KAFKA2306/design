@@ -27,11 +27,11 @@ Optimize the real path from discovery through understanding, comparison, decisio
 
 Important surfaces must represent usable, loading, empty, error, unavailable, and relevant unverified states. Synthetic fixtures are test-only and must never become production truth.
 
-Prefer types, schemas, tests, and conformance checks over prose when they can enforce the contract.
+Use types and schemas to enforce the contracts required by the components and their consumers.
 
 ## Design workflow
 
-For changes to shared Web UI patterns or their adoption in a consumer, use [Kafstyler's design-pattern guidance](https://github.com/KAFKA2306/kafstyler/blob/main/BIBLES.md#かふかのデザインパターン) to define the user action and how to verify it. Apply the [frontend design workflow](skills/frontend-design/SKILL.md#workflow) when choosing and syncing shared UI in a consumer.
+For changes to shared Web UI patterns or their adoption in a consumer, use [Kafstyler's design-pattern guidance](https://github.com/KAFKA2306/kafstyler/blob/main/BIBLES.md#かふかのデザインパターン) to define the user action and expected result. Apply the [frontend design workflow](skills/frontend-design/SKILL.md#workflow) when choosing and syncing shared UI in a consumer.
 
 ## Runtime boundary
 
