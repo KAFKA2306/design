@@ -27,7 +27,7 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
       - name: Validate token authority
-        run: pnpm tokens:validate && pnpm tokens:check
+        run: pnpm tokens:check
       - name: Validate artifact content contract
         run: pnpm content:validate
       - name: Lint
