@@ -41,7 +41,15 @@ pnpm dev
 <a id="consumer-adoption"></a>
 ## 自分のプロジェクトに導入する
 
-自分のプロジェクトのルートに `design.config.json` を作る。`designSha` は採用するdesignのコミットの完全なSHA、`cssEntry` はアプリが既に読み込むCSS、`managedDir` は生成先。両パスともプロジェクトのルートからの相対パス。
+導入する側のリポジトリのルートに `design.config.json` を作る。導入先と、同期コマンドを実行するdesign側の作業場所を分ける。
+
+| 設定 | 指定するもの |
+| --- | --- |
+| `designSha` | 採用するdesignのコミット。40文字すべてを記入 |
+| `cssEntry` | アプリがすでに読み込んでいるCSSファイル |
+| `managedDir` | 共通のCSSなどを生成する場所 |
+
+`cssEntry` と `managedDir` は、導入先のルートからの相対パス。
 
 ```json
 {
@@ -53,12 +61,14 @@ pnpm dev
 }
 ```
 
-採用した版のdesignチェックアウトから実行する。
+`designSha` と同じコミットを開いたdesign側で、導入先を指定して実行する。設定と実行元の版が違うと同期は止まる。
 
 ```bash
 pnpm sync --consumer "/path/to/your-project"
 ```
 
-これで `design.lock.json`、生成CSS、CSSの読み込み設定がそろう。次回も正本を更新して同期し、配布先の生成物は手で直さない。利用状況を画面設計に使う場合は集計済みの値だけをProduct UIに渡し、操作ログの原本は各プロジェクトに残す。
+同期で `design.lock.json` と共通のCSSが生成され、`cssEntry` に共通CSSを読み込むための区画が入る。その区画の外にある既存のCSSは残る。共通の見た目を変えるときはdesign側の正本を変更し、採用する版を更新してから再同期する。
+
+利用状況を画面設計に使う場合は、集計済みの値だけをProduct UIに渡し、操作ログの原本は各プロジェクトに残す。
 
 <a id="operational-ontology"></a>
