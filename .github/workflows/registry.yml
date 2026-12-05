@@ -53,15 +53,6 @@ jobs:
           pnpm --dir fixtures/registry-consumer install --lockfile=false
       - name: Install kafka-base
         run: pnpm dlx shadcn@${SHADCN_VERSION} add "$GITHUB_WORKSPACE/.registry-build/kafka-base.json" --yes --cwd fixtures/registry-consumer
-      - name: Dry-run UI install
-        run: |
-          pnpm dlx shadcn@${SHADCN_VERSION} add \
-            "$GITHUB_WORKSPACE/.registry-build/kafka-button.json" \
-            "$GITHUB_WORKSPACE/.registry-build/kafka-input.json" \
-            "$GITHUB_WORKSPACE/.registry-build/kafka-dialog.json" \
-            "$GITHUB_WORKSPACE/.registry-build/kafka-tabs.json" \
-            "$GITHUB_WORKSPACE/.registry-build/kafka-product-ui.json" \
-            --dry-run --cwd fixtures/registry-consumer
       - name: Install UI
         run: |
           pnpm dlx shadcn@${SHADCN_VERSION} add \
