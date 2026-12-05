@@ -10,7 +10,9 @@ const journey = read('registry/ui/product/journey.ts')
 const productUi = read('registry/ui/product-ui.tsx')
 const showcase = read('src/main.tsx')
 
-const canonicalAuthorityPaths = [...readme.matchAll(/^\| [^|]+ \| `([^`]+)` \|/gm)].map((match) => match[1])
+const authorityMap = readme.split('<a id="authority-map"></a>')[1]?.split('\n<a id=')[0] ?? ''
+const canonicalAuthorityPaths = [...authorityMap.matchAll(/\[[^\]]+\]\(([^)#]+)(?:#[^)]*)?\)|`([^`]+)`/g)]
+  .map((match) => match[1] ?? match[2])
 
 test('README canonical authority paths resolve in the repository', () => {
   assert.ok(canonicalAuthorityPaths.length > 0, 'README authority map must expose canonical paths')

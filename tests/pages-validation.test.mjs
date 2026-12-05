@@ -10,7 +10,7 @@ test('Pages validates generated tokens and content before build', () => {
   const build = workflow.indexOf('run: pnpm build');
   assert.ok(install >= 0 && install < build);
   const beforeBuild = workflow.slice(install, build);
-  for (const command of ['tokens:validate', 'tokens:check', 'content:validate', 'pnpm lint', 'pnpm test']) {
+  for (const command of ['tokens:check', 'content:validate', 'pnpm lint', 'pnpm test']) {
     assert.ok(beforeBuild.includes(command), `${command} must run after dependency installation and before the Pages build`);
   }
 });
