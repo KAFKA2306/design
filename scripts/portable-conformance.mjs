@@ -4,20 +4,20 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { scanConformancePolicy } from './conformance-policy.mjs'
 
-const CONFIG_NAME = 'design.config.json'
-const LOCK_NAME = 'design.lock.json'
-const MANAGED_START = '/* kafka-design:managed-start */'
-const MANAGED_END = '/* kafka-design:managed-end */'
+export const CONFIG_NAME = 'design.config.json'
+export const LOCK_NAME = 'design.lock.json'
+export const MANAGED_START = '/* kafka-design:managed-start */'
+export const MANAGED_END = '/* kafka-design:managed-end */'
 const SHA40 = /^[0-9a-f]{40}$/
 const SHA64 = /^[0-9a-f]{64}$/
 const CONFIG_KEYS = new Set(['$schema', 'schemaVersion', 'designSha', 'preset', 'cssEntry', 'managedDir', 'logo'])
 const LOCK_KEYS = new Set(['schemaVersion', 'designSha', 'preset', 'configHash', 'manifestHash', 'logoHash', 'installedRegistryItems', 'managedFiles', 'integration'])
-const MANAGED_SOURCES = Object.freeze([
-  { source: 'styles/tokens.css', target: 'kafka-tokens.css', css: true },
-  { source: 'styles/globals.css', target: 'kafka-globals.css', css: true },
-  { source: 'styles/components.css', target: 'kafka-components.css', css: true },
-  { source: 'scripts/portable-conformance.mjs', target: 'portable-conformance.mjs', css: false },
-  { source: 'scripts/conformance-policy.mjs', target: 'conformance-policy.mjs', css: false },
+export const MANAGED_SOURCES = Object.freeze([
+  { source: 'styles/tokens.css', target: 'kafka-tokens.css' },
+  { source: 'styles/globals.css', target: 'kafka-globals.css' },
+  { source: 'styles/components.css', target: 'kafka-components.css' },
+  { source: 'scripts/portable-conformance.mjs', target: 'portable-conformance.mjs' },
+  { source: 'scripts/conformance-policy.mjs', target: 'conformance-policy.mjs' },
 ])
 
 function sha256(value) {
@@ -107,7 +107,7 @@ function expectedManagedPaths(config) {
 function buildIntegration(consumerRoot, config, managed) {
   const cssEntryPath = resolveWithin(consumerRoot, config.cssEntry, `${CONFIG_NAME}.cssEntry`)
   const cssDir = path.dirname(cssEntryPath)
-  const imports = managed.filter((item) => item.css).map((item) => {
+  const imports = managed.filter(({ source }) => source.endsWith('.css')).map((item) => {
     const targetPath = resolveWithin(consumerRoot, item.consumerPath, `managed target ${item.target}`)
     let relative = toPosix(path.relative(cssDir, targetPath))
     if (!relative.startsWith('.')) relative = `./${relative}`

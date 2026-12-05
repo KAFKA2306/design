@@ -3,21 +3,11 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { CONFIG_NAME, LOCK_NAME, MANAGED_START, MANAGED_END, MANAGED_SOURCES } from './portable-conformance.mjs'
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url))
 export const DESIGN_ROOT = path.resolve(scriptDir, '..')
-export const CONFIG_NAME = 'design.config.json'
-export const LOCK_NAME = 'design.lock.json'
-export const MANAGED_START = '/* kafka-design:managed-start */'
-export const MANAGED_END = '/* kafka-design:managed-end */'
-
-export const MANAGED_SOURCES = Object.freeze([
-  { source: 'styles/tokens.css', target: 'kafka-tokens.css' },
-  { source: 'styles/globals.css', target: 'kafka-globals.css' },
-  { source: 'styles/components.css', target: 'kafka-components.css' },
-  { source: 'scripts/portable-conformance.mjs', target: 'portable-conformance.mjs' },
-  { source: 'scripts/conformance-policy.mjs', target: 'conformance-policy.mjs' },
-])
+export { CONFIG_NAME, LOCK_NAME, MANAGED_START, MANAGED_END, MANAGED_SOURCES }
 
 const CONFIG_KEYS = new Set(['$schema', 'schemaVersion', 'designSha', 'preset', 'cssEntry', 'managedDir', 'logo'])
 const LOCK_KEYS = new Set(['schemaVersion', 'designSha', 'preset', 'configHash', 'manifestHash', 'logoHash', 'installedRegistryItems', 'managedFiles', 'integration'])
