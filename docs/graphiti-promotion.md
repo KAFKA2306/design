@@ -1,7 +1,19 @@
-# Graphiti design promotion
+# Graphitiの知見を共通UIに取り込む
 
-Graphiti supplies evidence, not design authority. A lesson enters this repository only as a `candidate` with source repository, exact commit, evidence path, Graphiti identifier, observation time, target authority path, and the Git blob SHA of the target authority file at observation time.
+Graphitiは、採用の根拠を探す場所。正式な設計ルールは、採用後もこのリポジトリのトークン・コンポーネント・操作パターンに置く。導入先は引き続き、このリポジトリのレジストリとトークンを使う。
 
-Run `node scripts/graphiti-design-promotion.mjs <candidate.json>` before adoption. Compute `expectedAuthorityHash` with `git hash-object <authority-file>` (for `registry.json#kafka-button`, hash `registry.json`). The validator reads the **current repository file** and checks that its Git blob SHA matches the candidate's expectation. It also verifies that a named registry item exists. A candidate cannot supply `currentAuthorityHash`; self-attested current state is not trusted. Missing provenance, corrected/superseded knowledge, missing authority files, and stale authority hashes fail closed.
+## 候補を作る
 
-This local validator checks provenance **format**, not the remote source commit, evidence content, or live Graphiti state. Review those independently before adoption. After adoption, update the existing canonical token/component/interaction source itself. Do not store adopted design rules in Graphiti or create a second design registry. Downstream repositories continue to consume this repository's current registry/tokens as authority.
+Graphitiの知見は `candidate` として扱う。元のリポジトリ、コミット、根拠ファイルのパス、Graphitiの識別子、観測日時に加え、変更先のファイルと観測時点のGit blob SHAを記す。
+
+候補の `expectedAuthorityHash` は、観測した版で `git hash-object <authority-file>` を実行して得る。対象が `registry.json#kafka-button` なら `registry.json` を指定する。現在のSHAはスクリプトが手元のファイルから計算するため、候補に `currentAuthorityHash` は入れない。
+
+## 根拠を読み、設計に反映する
+
+```bash
+node scripts/graphiti-design-promotion.mjs <candidate.json>
+```
+
+スクリプトは出典の記載形式、変更先のファイルとレジストリ項目の存在、現在のSHAとの一致を確かめる。出典が欠けた候補、訂正・置換済みの知見、変更先が消えた候補、SHAが古い候補は通さない。
+
+採用する人は、元のコミット、根拠の内容、Graphitiでの最新の状態を読む。採用したルールは既存の正本に直接反映する。
