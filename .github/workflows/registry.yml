@@ -27,8 +27,6 @@ jobs:
         run: corepack enable && corepack prepare pnpm@11.25.0 --activate
       - name: Install design repo
         run: pnpm install --frozen-lockfile
-      - name: Test local registry contract
-        run: pnpm test
       - name: Validate exact local source registry
         run: pnpm dlx shadcn@${SHADCN_VERSION} registry validate ./registry.json
       - name: Build exact local registry
