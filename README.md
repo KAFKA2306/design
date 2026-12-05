@@ -9,7 +9,7 @@ KAFKA2306の各プロジェクトで、共通のWeb画面を作るためのデ�
 
 - **次の判断を先に見せる。** 次に何をするか、その理由と根拠を同じ場所で読めるようにする。実績・予測・仮説・未確認は別の状態として見せる。
 - **見た目の値は一か所で決める。** 色・文字・余白は[デザイントークン](tokens/foundation.tokens.json)を変えてCSSを生成する。各プロジェクトで値や共通部品を再実装しない。暖色の背景が必要なら `data-theme="paper"` を選ぶ。
-- **幅ではなく操作方法に合わせる。** キーボードで操作でき、フォーカスが見え、320px幅でも横にはみ出さない。タッチ操作のターゲットは画面幅によらず44px、密度を優先するデスクトップ操作では32pxの高さを使う。動きを減らす設定に対応する。[WCAG 2.2のターゲットサイズ](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)と[44pxの基準](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html)は別。
+- **画面幅ではなく入力方法に合わせる。** キーボードで操作でき、フォーカスが見え、320 CSS px幅でも横にはみ出さない。動きを減らす設定に対応する。Designの共通寸法は、タッチ操作の対象が44 CSS px、密度を優先するデスクトップのコントロールが高さ32 CSS px。WCAG 2.2のポインター操作の基準は、[AA（2.5.8）：24 × 24 CSS px](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)、[AAA（2.5.5）：44 × 44 CSS px](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html)が原則。各基準の例外はリンク先を参照。
 - **装飾より状態を伝える。** 使える、読み込み中、空、失敗、利用不可、未確認を必要に応じて区別する。表示を隠す効果より、見出し・余白・配置で順序を伝える。
 
 <a id="scope"></a>
