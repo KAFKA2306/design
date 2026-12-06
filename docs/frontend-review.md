@@ -51,10 +51,9 @@ tags:
 
 ## 公開画面で試した例
 
-**完了は、画面に着いたかではなく、用事が済んだかで決まる。**
+**比較画面を開けても、選ぶ理由が分からなければ用事は途中。** [ボドゲのミカタ](https://bodoge-no-mikata.vercel.app/)で、初参加者を含む4人が30分以内に遊ぶゲームを探した。人数と時間は比較できたが、概要が両方「確認中」で選べなかった。[みんなでぽんこつペイント](https://bodoge-no-mikata.vercel.app/games/minna-de-ponkotsu-paint)と[Ipso](https://bodoge-no-mikata.vercel.app/games/ipso)の詳細には、比較に必要な遊び方と出典があった。
 
-- **ゲーム選びは一部完了。** 初参加者を含む4人で30分以内に遊ぶ想定。[ボドゲのミカタ](https://bodoge-no-mikata.vercel.app/)の比較画面で人数と時間は分かったが、両方の概要が「確認中」で選べなかった。[みんなでぽんこつペイント](https://bodoge-no-mikata.vercel.app/games/minna-de-ponkotsu-paint)と[Ipso](https://bodoge-no-mikata.vercel.app/games/ipso)の詳細にある遊び方と出典が、比較画面でも読めれば選ぶ理由を答えられる。
-- **導入手順探しは完了。** [designの公開見本](https://kafka2306.github.io/design/)で「Use shared styles in your project」を開き、設定ファイルと同期・適合確認のコマンドを特定できた。
+一方、[designの公開見本](https://kafka2306.github.io/design/)では「Use shared styles in your project」から、設定ファイルと同期・適合確認のコマンドを特定できた。
 
 [試行記録](https://github.com/KAFKA2306/design/issues/104)：2026年11月18日、エージェントがデスクトップで各1回。
 
