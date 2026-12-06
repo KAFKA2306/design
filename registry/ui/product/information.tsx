@@ -1,6 +1,21 @@
 import { useId, type ReactNode } from 'react'
 import { fieldNumber, fieldString, type SemanticRecord } from './semantic'
 
+export function SurfaceHeading({ headingId, eyebrow, title }: {
+  headingId: string
+  eyebrow?: string
+  title: string
+}) {
+  return (
+    <header className="k-dashboard-section-header">
+      <div>
+        {eyebrow ? <p className="k-dashboard-eyebrow">{eyebrow}</p> : null}
+        <h2 id={headingId}>{title}</h2>
+      </div>
+    </header>
+  )
+}
+
 export function Metric({
   fact,
   formatValue,

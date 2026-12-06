@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { SourceLine } from './information'
+import { SourceLine, SurfaceHeading } from './information'
 import type { SemanticRecord } from './semantic'
 
 export type ComparisonSurfaceRole = 'baseline' | 'current' | 'candidate'
@@ -59,12 +59,7 @@ export function ComparisonSurface({
 
   return (
     <section id={id} className="k-dashboard-section" data-component="comparison-surface" aria-labelledby={headingId}>
-      <header className="k-dashboard-section-header">
-        <div>
-          {eyebrow ? <p className="k-dashboard-eyebrow">{eyebrow}</p> : null}
-          <h2 id={headingId}>{title}</h2>
-        </div>
-      </header>
+      <SurfaceHeading headingId={headingId} eyebrow={eyebrow} title={title} />
 
       <dl className="k-artifact-metadata" data-comparison-stage="options" aria-label="Comparison options">
         {options.map((option) => (

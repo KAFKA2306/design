@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import type { DecisionPanelAction, DecisionPanelState } from './decision'
-import { SourceLine } from './information'
+import { SourceLine, SurfaceHeading } from './information'
 import type { SemanticRecord, SurfaceState } from './semantic'
 
 export type StatusSurfaceTone = DecisionPanelState
@@ -64,12 +64,7 @@ export function StatusSurface({
       aria-busy={state === 'loading' || undefined}
       aria-labelledby={headingId}
     >
-      <header className="k-dashboard-section-header">
-        <div>
-          {eyebrow ? <p className="k-dashboard-eyebrow">{eyebrow}</p> : null}
-          <h2 id={headingId}>{title}</h2>
-        </div>
-      </header>
+      <SurfaceHeading headingId={headingId} eyebrow={eyebrow} title={title} />
 
       {state !== 'usable' ? (
         <p className="k-table-state" role={stateRole} aria-live={liveMode} data-state-message={state}>

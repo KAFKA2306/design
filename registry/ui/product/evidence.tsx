@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { SourceLine } from './information'
+import { SourceLine, SurfaceHeading } from './information'
 import type { SemanticRecord } from './semantic'
 
 export type EvidenceSurfaceRecord = Readonly<{
@@ -38,12 +38,7 @@ export function EvidenceSurface({
 
   return (
     <section id={id} className="k-dashboard-section" data-component="evidence-surface" aria-labelledby={headingId}>
-      <header className="k-dashboard-section-header">
-        <div>
-          {eyebrow ? <p className="k-dashboard-eyebrow">{eyebrow}</p> : null}
-          <h2 id={headingId}>{title}</h2>
-        </div>
-      </header>
+      <SurfaceHeading headingId={headingId} eyebrow={eyebrow} title={title} />
 
       {records.length === 0 ? (
         <p className="k-table-state" role="status">{emptyMessage}</p>
