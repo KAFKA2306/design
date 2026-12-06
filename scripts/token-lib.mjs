@@ -29,6 +29,10 @@ export function flattenTokens(root) {
   return out;
 }
 
+function aliasTarget(value) {
+  return typeof value === 'string' && /^\{[^{}]+\}$/.test(value) ? value.slice(1, -1) : undefined;
+}
+
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
@@ -39,8 +43,8 @@ export function validateTokens(root) {
   for (const [name, token] of tokens) {
     assert(token.$type, `${name}: missing $type or inherited $type`);
     const value = token.$value;
-    if (typeof value === 'string' && /^\{[^{}]+\}$/.test(value)) {
-      const target = value.slice(1, -1);
+    const target = aliasTarget(value);
+    if (target !== undefined) {
       assert(tokens.has(target), `${name}: alias target does not exist: ${target}`);
       continue;
     }
@@ -71,11 +75,10 @@ export function resolveToken(name, tokens, stack = []) {
   assert(tokens.has(name), `Unknown token: ${name}`);
   assert(!stack.includes(name), `Alias cycle: ${[...stack, name].join(' -> ')}`);
   const token = tokens.get(name);
-  const value = token.$value;
-  if (typeof value === 'string' && /^\{[^{}]+\}$/.test(value)) {
-    return resolveToken(value.slice(1, -1), tokens, [...stack, name]);
-  }
-  return { type: token.$type, value };
+  const target = aliasTarget(token.$value);
+  return target === undefined
+    ? { type: token.$type, value: token.$value }
+    : resolveToken(target, tokens, [...stack, name]);
 }
 
 export function cssValue(resolved) {
@@ -96,41 +99,32 @@ function cssName(name) {
 
 export function generateCss(root) {
   const tokens = validateTokens(root);
-  const shared = [];
-  const light = [];
-  const dark = [];
-  const paper = [];
+  const groups = { shared: [], light: [], dark: [], paper: [] };
+  const themePrefix = /^color\.(light|dark|paper)\./;
   for (const name of [...tokens.keys()].sort()) {
-    const resolved = resolveToken(name, tokens);
-    const line = `  ${cssName(name.replace(/^color\.(light|dark|paper)\./, 'color.'))}: ${cssValue(resolved)};`;
-    if (name.startsWith('color.light.')) light.push(line);
-    else if (name.startsWith('color.dark.')) dark.push(line);
-    else if (name.startsWith('color.paper.')) paper.push(line);
-    else shared.push(`  ${cssName(name)}: ${cssValue(resolved)};`);
+    const [prefix, theme] = themePrefix.exec(name) ?? ['', 'shared'];
+    const tokenName = prefix ? `color.${name.slice(prefix.length)}` : name;
+    groups[theme].push(`  ${cssName(tokenName)}: ${cssValue(resolveToken(name, tokens))};`);
   }
-  const autoDark = dark.map((line) => `  ${line}`);
   return [
     '/* Generated from tokens/foundation.tokens.json. Do not edit. */',
     ':root {',
     '  color-scheme: light;',
-    ...shared,
-    ...light,
+    ...groups.shared,
+    ...groups.light,
     '}',
     '',
-    '[data-theme="dark"] {',
-    '  color-scheme: dark;',
-    ...dark,
-    '}',
-    '',
-    '[data-theme="paper"] {',
-    '  color-scheme: light;',
-    ...paper,
-    '}',
-    '',
+    ...['dark', 'paper'].flatMap((theme) => [
+      `[data-theme="${theme}"] {`,
+      `  color-scheme: ${theme === 'dark' ? 'dark' : 'light'};`,
+      ...groups[theme],
+      '}',
+      '',
+    ]),
     '@media (prefers-color-scheme: dark) {',
     '  :root:not([data-theme]) {',
     '    color-scheme: dark;',
-    ...autoDark,
+    ...groups.dark.map((line) => `  ${line}`),
     '  }',
     '}',
     ''
