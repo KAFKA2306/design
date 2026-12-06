@@ -51,10 +51,12 @@ tags:
 
 ## 公開画面で試した例
 
-- **一部完了**。初参加の人を含む4人で30分以内に遊ぶゲームを選ぶ想定で、[ボドゲのミカタ](https://bodoge-no-mikata.vercel.app/)から絞り込み、2件を比較した。比較画面では人数と時間を読めたが、概要は両方とも「確認中」で、遊び方を比べられなかった。[みんなでぽんこつペイントの詳細](https://bodoge-no-mikata.vercel.app/games/minna-de-ponkotsu-paint)と[Ipsoの詳細](https://bodoge-no-mikata.vercel.app/games/ipso)には遊び方と出版元へのリンクがあった。修正する場所は比較画面。同じ2件の人数・時間・遊び方を見て選ぶ理由を答え、概要の出典を開ければ合格。
-- **完了**。[designの公開見本](https://kafka2306.github.io/design/)から「Use shared styles in your project」を開き、設定ファイルと同期・適合確認のコマンドを特定した。用事は導入手順を見つけるところまで。
+**完了は、画面に着いたかではなく、用事が済んだかで決まる。**
 
-2026年11月18日にエージェントがデスクトップのブラウザーで各1回試行した。[操作と判定の記録](https://github.com/KAFKA2306/design/issues/104)
+- **ゲーム選びは一部完了。** 初参加者を含む4人で30分以内に遊ぶ想定。[ボドゲのミカタ](https://bodoge-no-mikata.vercel.app/)の比較画面で人数と時間は分かったが、両方の概要が「確認中」で選べなかった。[みんなでぽんこつペイント](https://bodoge-no-mikata.vercel.app/games/minna-de-ponkotsu-paint)と[Ipso](https://bodoge-no-mikata.vercel.app/games/ipso)の詳細にある遊び方と出典が、比較画面でも読めれば選ぶ理由を答えられる。
+- **導入手順探しは完了。** [designの公開見本](https://kafka2306.github.io/design/)で「Use shared styles in your project」を開き、設定ファイルと同期・適合確認のコマンドを特定できた。
+
+[試行記録](https://github.com/KAFKA2306/design/issues/104)：2026年11月18日、エージェントがデスクトップで各1回。
 
 ## 外部の画面から同じ用途の配置を借りる
 
