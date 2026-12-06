@@ -1,8 +1,8 @@
-https://kafka2306.github.io/design/
-
 # KAFKA2306/design
 
-KAFKA2306の各プロジェクトで、共通のWeb画面を作るためのデザイン基盤です。色・寸法・操作部品はここで管理し、業務ロジック・データ・公開は各プロジェクトが持ちます。上の公開ページでは、共通部品を組み合わせた画面を見られます。
+複数のプロジェクトで使う色・寸法・UI部品をここで管理します。業務ロジック・データ・公開は各プロジェクトが持ちます。
+
+[画面の見本を見る](https://kafka2306.github.io/design/) · [自分のプロジェクトに導入する](#consumer-adoption) · [変更先を探す](#authority-map)
 
 <a id="current-design-contract"></a>
 ## 設計の考え方
@@ -18,8 +18,8 @@ KAFKA2306の各プロジェクトで、共通のWeb画面を作るためのデ�
 
 | 変えるもの | 正本 |
 | --- | --- |
-| 色・文字・余白 | [トークン](tokens/foundation.tokens.json)から `styles/tokens.css` を生成 |
-| 共通スタイル・部品 | `styles/components.css`、[UIレジストリ](registry.json)、`registry/ui/` |
+| 色・文字・余白 | [デザイントークン](tokens/foundation.tokens.json)。`styles/tokens.css` は生成物 |
+| 共通スタイル・部品 | [共通CSS](styles/components.css)、[UIレジストリ](registry.json)、[実装](registry/ui/) |
 | 判断・グラフ・利用者の操作順 | [Product UI](registry/ui/product-ui.tsx)。実装は `registry/ui/product/` |
 | 意味・出典・表示状態 | [コンテンツのスキーマ](artifacts/content.schema.json)と[プロジェクトの構造](ontology/project.yaml) |
 | 導入設定・同期 | [設定スキーマ](schemas/design.config.schema.json)、[ロックのスキーマ](schemas/design.lock.schema.json)、`scripts/design-sync.mjs` |
