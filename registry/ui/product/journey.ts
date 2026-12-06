@@ -41,28 +41,16 @@ export type JourneyRecommendation = Readonly<{
   matchedActions: readonly JourneyAction[]
 }>
 
-export const JOURNEY_PATTERNS: readonly JourneyPattern[] = Object.freeze([
-  Object.freeze({
-    id: 'review-and-act',
-    label: 'Review and act',
-    actions: Object.freeze(['inspect', 'decide', 'act', 'investigate'] as const),
-  }),
-  Object.freeze({
-    id: 'compare-and-decide',
-    label: 'Compare and decide',
-    actions: Object.freeze(['inspect', 'compare', 'decide', 'act', 'investigate'] as const),
-  }),
-  Object.freeze({
-    id: 'investigate-before-action',
-    label: 'Investigate before action',
-    actions: Object.freeze(['inspect', 'investigate', 'compare', 'decide', 'act'] as const),
-  }),
-  Object.freeze({
-    id: 'execute-and-check',
-    label: 'Execute and check',
-    actions: Object.freeze(['inspect', 'act', 'investigate'] as const),
-  }),
-])
+const PATTERN_SPECS = [
+  ['review-and-act', 'Review and act', ['inspect', 'decide', 'act', 'investigate']],
+  ['compare-and-decide', 'Compare and decide', ['inspect', 'compare', 'decide', 'act', 'investigate']],
+  ['investigate-before-action', 'Investigate before action', ['inspect', 'investigate', 'compare', 'decide', 'act']],
+  ['execute-and-check', 'Execute and check', ['inspect', 'act', 'investigate']],
+] as const satisfies readonly (readonly [JourneyPatternId, string, readonly JourneyAction[]])[]
+
+export const JOURNEY_PATTERNS: readonly JourneyPattern[] = Object.freeze(
+  PATTERN_SPECS.map(([id, label, actions]) => Object.freeze({ id, label, actions: Object.freeze(actions) })),
+)
 
 export const DEFAULT_JOURNEY_RECOMMENDATION_LIMIT = 3
 
@@ -83,14 +71,13 @@ function mean(values: readonly number[]) {
 }
 
 function orderedOverlap(current: readonly JourneyAction[], target: readonly JourneyAction[]) {
-  if (current.length === 0 || target.length === 0) return 0
   let targetIndex = 0
   let matched = 0
   for (const action of current) {
-    while (targetIndex < target.length && target[targetIndex] !== action) targetIndex += 1
-    if (targetIndex >= target.length) break
+    const nextIndex = target.indexOf(action, targetIndex)
+    if (nextIndex === -1) break
     matched += 1
-    targetIndex += 1
+    targetIndex = nextIndex + 1
   }
   return matched / Math.max(current.length, target.length)
 }
@@ -126,11 +113,10 @@ function actionScores(input: JourneyRecommendationInput) {
 
   return new Map(
     JOURNEY_ACTIONS.map((action) => {
-      const components: number[] = []
-      const structuralValues = structural.get(action)
-      const usageValues = usage.get(action)
-      if (structuralValues?.length) components.push(mean(structuralValues))
-      if (usageValues?.length) components.push(mean(usageValues))
+      const components = [structural, usage].flatMap((group) => {
+        const values = group.get(action)
+        return values ? [mean(values)] : []
+      })
       return [action, components.length ? mean(components) : 0] as const
     }),
   )
