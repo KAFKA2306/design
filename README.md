@@ -7,10 +7,10 @@
 <a id="current-design-contract"></a>
 ## 設計の考え方
 
-- **次の判断を先に見せる。** 次に何をするか、その理由と根拠を同じ場所で読めるようにする。実績・予測・仮説・未確認は別の状態として見せる。
-- **見た目の値は一か所で決める。** 色・文字・余白は[デザイントークン](tokens/foundation.tokens.json)を変えてCSSを生成する。各プロジェクトで値や共通部品を再実装しない。暖色の背景が必要なら `data-theme="paper"` を選ぶ。
-- **画面幅ではなく入力方法に合わせる。** キーボードで操作でき、フォーカスが見え、320 CSS px幅でも横にはみ出さない。動きを減らす設定に対応する。Designの共通寸法は、タッチ操作の対象が44 CSS px、密度を優先するデスクトップのコントロールが高さ32 CSS px。WCAG 2.2のポインター操作の基準は、[AA（2.5.8）：24 × 24 CSS px](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)、[AAA（2.5.5）：44 × 44 CSS px](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html)が原則。各基準の例外はリンク先を参照。
-- **装飾より状態を伝える。** 使える、読み込み中、空、失敗、利用不可、未確認を必要に応じて区別する。表示を隠す効果より、見出し・余白・配置で順序を伝える。
+- **判断と根拠を同じ場所に。** 次の操作と理由を並べ、実績・予測・仮説・未確認を区別する。
+- **見た目は共通の正本から。** 色・文字・余白は[デザイントークン](tokens/foundation.tokens.json)からCSSに反映する。暖色の背景は `data-theme="paper"`。
+- **画面幅より入力方法で寸法を選ぶ。** Designはタッチ対象44 CSS px、密度を優先するデスクトップ操作部32 CSS px。WCAG 2.2の原則は[AA：24 × 24 CSS px（2.5.8）](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)、[AAA：44 × 44 CSS px（2.5.5）](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html)。キーボードで操作でき、フォーカスが見えること。320 CSS px幅に収め、動きを減らす設定にも対応する。
+- **状態が分かれば、次へ進める。** 利用可・読み込み中・空・失敗・利用不可・未確認を区別し、見出し・余白・配置で読む順を示す。
 
 <a id="scope"></a>
 <a id="authority-map"></a>
