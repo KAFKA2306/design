@@ -69,7 +69,7 @@ function App() {
         <div className="section-heading"><h2 id="color-title">Token authority</h2><span>light + automatic dark mode</span></div>
         <div className="color-grid">
           {palette.map(([label, token]) => (
-            <div className="color-item" key={token}><div className={`swatch swatch-${token}`} aria-hidden="true" /><div><strong>{label}</strong><code>--k-color-{token}</code></div></div>
+            <div className="color-item" key={token}><div className="swatch" style={{ backgroundColor: `var(--k-color-${token})` }} aria-hidden="true" /><div><strong>{label}</strong><code>--k-color-{token}</code></div></div>
           ))}
         </div>
       </section>
