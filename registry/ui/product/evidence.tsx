@@ -1,5 +1,4 @@
-import { useId } from 'react'
-import { SourceLine, SurfaceHeading } from './information'
+import { SourceLine, SurfaceHeading, useSurfaceHeadingId } from './information'
 import type { SemanticRecord } from './semantic'
 
 export type EvidenceSurfaceRecord = Readonly<{
@@ -33,8 +32,7 @@ export function EvidenceSurface({
   records,
   emptyMessage = 'No evidence provided.',
 }: EvidenceSurfaceProps) {
-  const generatedId = useId()
-  const headingId = id ? `${id}-heading` : generatedId
+  const headingId = useSurfaceHeadingId(id)
 
   return (
     <section id={id} className="k-dashboard-section" data-component="evidence-surface" aria-labelledby={headingId}>

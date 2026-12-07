@@ -1,5 +1,4 @@
-import { useId } from 'react'
-import { Metric, SourceLine } from './information'
+import { Metric, SourceLine, useSurfaceHeadingId } from './information'
 import type { SemanticRecord } from './semantic'
 
 export type DecisionPanelState = 'neutral' | 'ready' | 'attention' | 'blocked'
@@ -46,8 +45,7 @@ export function DecisionPanel({
   evidenceLabel = 'Decision evidence',
   evidence = [],
 }: DecisionPanelProps) {
-  const generatedId = useId()
-  const headingId = id ? `${id}-heading` : generatedId
+  const headingId = useSurfaceHeadingId(id)
 
   return (
     <section id={id} className="k-dashboard-section" data-component="decision-panel" data-state={state} aria-labelledby={headingId}>

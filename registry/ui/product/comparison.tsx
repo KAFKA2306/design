@@ -1,5 +1,4 @@
-import { useId } from 'react'
-import { SourceLine, SurfaceHeading } from './information'
+import { SourceLine, SurfaceHeading, useSurfaceHeadingId } from './information'
 import type { SemanticRecord } from './semantic'
 
 export type ComparisonSurfaceRole = 'baseline' | 'current' | 'candidate'
@@ -50,8 +49,7 @@ export function ComparisonSurface({
   evidenceLabel = 'Comparison evidence',
   evidence = [],
 }: ComparisonSurfaceProps) {
-  const generatedId = useId()
-  const headingId = id ? `${id}-heading` : generatedId
+  const headingId = useSurfaceHeadingId(id)
 
   if (options.length < 2) {
     throw new Error('ComparisonSurface requires at least two comparison options')

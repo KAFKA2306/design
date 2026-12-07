@@ -1,6 +1,11 @@
 import { useId, type ReactNode } from 'react'
 import { fieldNumber, fieldString, type SemanticRecord } from './semantic'
 
+export function useSurfaceHeadingId(id?: string): string {
+  const generatedId = useId()
+  return id ? `${id}-heading` : generatedId
+}
+
 export function SurfaceHeading({ headingId, eyebrow, title }: {
   headingId: string
   eyebrow?: string

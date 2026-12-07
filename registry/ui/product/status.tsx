@@ -1,6 +1,5 @@
-import { useId } from 'react'
 import type { DecisionPanelAction, DecisionPanelState } from './decision'
-import { SourceLine, SurfaceHeading } from './information'
+import { SourceLine, SurfaceHeading, useSurfaceHeadingId } from './information'
 import type { SemanticRecord, SurfaceState } from './semantic'
 
 export type StatusSurfaceTone = DecisionPanelState
@@ -42,8 +41,7 @@ export function StatusSurface({
   items = [],
   stateMessage,
 }: StatusSurfaceProps) {
-  const generatedId = useId()
-  const headingId = id ? `${id}-heading` : generatedId
+  const headingId = useSurfaceHeadingId(id)
 
   if (state === 'usable' && items.length === 0) {
     throw new Error('StatusSurface state="usable" requires at least one item; use state="empty" for an empty result.')
