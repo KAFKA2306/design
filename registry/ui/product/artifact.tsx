@@ -1,8 +1,14 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { SourceLine } from './information'
 import type { SemanticRecord } from './semantic'
 
 export type ArtifactStatus = 'ready' | 'loading' | 'missing' | 'error'
+
+const artifactStatusMessage = new Map<ArtifactStatus, ReactNode>([
+  ['loading', <span role="status">Loading artifact…</span>],
+  ['missing', <span>Artifact is missing.</span>],
+  ['error', <span role="alert">Artifact could not be loaded.</span>],
+])
 
 export function ArtifactViewer({
   src,
@@ -17,14 +23,10 @@ export function ArtifactViewer({
   fit?: 'contain' | 'cover'
   status?: ArtifactStatus
 }) {
-  const effectiveStatus = status === 'ready' && !src ? 'missing' : status
   return (
     <figure className="k-artifact-viewer" data-fit={fit}>
       <div className="k-artifact-stage">
-        {effectiveStatus === 'loading' ? <span role="status">Loading artifact…</span> : null}
-        {effectiveStatus === 'missing' ? <span>Artifact is missing.</span> : null}
-        {effectiveStatus === 'error' ? <span role="alert">Artifact could not be loaded.</span> : null}
-        {effectiveStatus === 'ready' && src ? <img src={src} alt={alt} /> : null}
+        {status === 'ready' && src ? <img src={src} alt={alt} /> : artifactStatusMessage.get(status === 'ready' ? 'missing' : status)}
       </div>
       {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>
@@ -49,12 +51,9 @@ export function ArtifactGallery({ items }: { items: readonly ArtifactItem[] }) {
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'ArrowLeft') {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault()
-      move(-1)
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault()
-      move(1)
+      move(event.key === 'ArrowLeft' ? -1 : 1)
     }
   }
 
