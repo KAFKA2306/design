@@ -41,7 +41,11 @@ pnpm dev
 <a id="consumer-adoption"></a>
 ## 自分のプロジェクトに導入する
 
-導入する側のリポジトリのルートに `design.config.json` を作る。導入先と、同期コマンドを実行するdesign側の作業場所を分ける。
+共通UIを取り込むには、**導入先で設定を作り、design側で同期する。**
+
+### 1. 導入先で設定する
+
+導入先のルートに `design.config.json` を作る。
 
 | 設定 | 指定するもの |
 | --- | --- |
@@ -61,13 +65,17 @@ pnpm dev
 }
 ```
 
-`designSha` と同じコミットを開いたdesign側で、導入先を指定して実行する。設定と実行元の版が違うと同期は止まる。
+### 2. design側で同期する
+
+`designSha` で指定したコミットをdesign側で開き、導入先を指定して実行する。指定と実行元の版が違うと同期は止まる。
 
 ```bash
 pnpm sync --consumer "/path/to/your-project"
 ```
 
-同期で `design.lock.json` と共通のCSSが生成され、`cssEntry` に共通CSSを読み込むための区画が入る。その区画の外にある既存のCSSは残る。共通の見た目を変えるときはdesign側の正本を変更し、採用する版を更新してから再同期する。
+同期すると `design.lock.json` と共通CSSが生成される。既存の `cssEntry` に共通CSSを読み込む区画が入り、区画外のCSSはそのまま残る。
+
+共通の見た目を変えるときはdesign側の正本を直し、導入先の `designSha` を更新して再同期する。
 
 利用状況を画面設計に使う場合は、集計済みの値だけをProduct UIに渡し、操作ログの原本は各プロジェクトに残す。
 
