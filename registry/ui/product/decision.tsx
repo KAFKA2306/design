@@ -1,4 +1,4 @@
-import { Metric, SourceLine, useSurfaceHeadingId } from './information'
+import { EvidenceSummary, type EvidenceSummaryItem, Metric, SourceLine, useSurfaceHeadingId } from './information'
 import type { SemanticRecord } from './semantic'
 
 export type DecisionPanelState = 'neutral' | 'ready' | 'attention' | 'blocked'
@@ -9,10 +9,7 @@ export type DecisionPanelAction = Readonly<{
   disabled?: boolean
 }>
 
-export type DecisionPanelEvidence = Readonly<{
-  label: string
-  detail: string
-}>
+export type DecisionPanelEvidence = EvidenceSummaryItem
 
 export type DecisionPanelProps = Readonly<{
   id?: string
@@ -89,16 +86,7 @@ export function DecisionPanel({
         </div>
       ) : null}
 
-      {evidence.length > 0 ? (
-        <details className="k-dashboard-brief">
-          <summary>{evidenceLabel}</summary>
-          <ul>
-            {evidence.map((item) => (
-              <li key={`${item.label}:${item.detail}`}><strong>{item.label}:</strong> {item.detail}</li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
+      <EvidenceSummary label={evidenceLabel} items={evidence} />
     </section>
   )
 }

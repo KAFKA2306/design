@@ -72,6 +72,26 @@ export function SourceLine({ source }: { source?: SemanticRecord | null }) {
   )
 }
 
+export type EvidenceSummaryItem = Readonly<{ label: string; detail: string }>
+
+export function EvidenceSummary({ label, items, comparisonStage }: {
+  label: string
+  items: readonly EvidenceSummaryItem[]
+  comparisonStage?: 'evidence'
+}) {
+  if (items.length === 0) return null
+  return (
+    <details className="k-dashboard-brief" data-comparison-stage={comparisonStage}>
+      <summary>{label}</summary>
+      <ul>
+        {items.map(({ label, detail }) => (
+          <li key={label + ':' + detail}><strong>{label}:</strong> {detail}</li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
 export function FilterToolbar({
   query,
   onQueryChange,

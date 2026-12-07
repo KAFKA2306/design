@@ -8,6 +8,7 @@ const decision = fs.readFileSync('registry/ui/product/decision.tsx', 'utf8')
 const comparison = fs.readFileSync('registry/ui/product/comparison.tsx', 'utf8')
 const evidence = fs.readFileSync('registry/ui/product/evidence.tsx', 'utf8')
 const status = fs.readFileSync('registry/ui/product/status.tsx', 'utf8')
+const information = fs.readFileSync('registry/ui/product/information.tsx', 'utf8')
 const implementationPaths = [
   'registry/ui/product/semantic.ts',
   'registry/ui/product/journey.ts',
@@ -82,7 +83,7 @@ test('DecisionPanel fixes hierarchy, information order, interaction, state and e
     'className="k-dashboard-decision"',
     'className="k-dialog-actions"',
     'className="k-dashboard-metrics"',
-    'className="k-dashboard-brief"',
+    '<EvidenceSummary ',
   ]
   let previous = -1
   for (const marker of orderedMarkers) {
@@ -97,7 +98,7 @@ test('DecisionPanel fixes hierarchy, information order, interaction, state and e
   assert.match(decision, /disabled=\{primaryAction\.disabled\}/)
   assert.match(decision, /<Metric key=/)
   assert.match(decision, /<SourceLine source=\{source\}/)
-  assert.match(decision, /<details className="k-dashboard-brief">/)
+  assert.match(information, /<details className="k-dashboard-brief" data-comparison-stage=\{comparisonStage\}>/)
   assert.doesNotMatch(decision, /children\?:/)
 })
 
@@ -105,7 +106,7 @@ test('ComparisonSurface fixes option -> same-scale measures -> evidence order wi
   const orderedMarkers = [
     'data-comparison-stage="options"',
     'data-comparison-stage="metrics"',
-    'data-comparison-stage="evidence"',
+    'comparisonStage="evidence"',
   ]
   let previous = -1
   for (const marker of orderedMarkers) {

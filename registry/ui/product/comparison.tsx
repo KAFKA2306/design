@@ -1,4 +1,4 @@
-import { SourceLine, SurfaceHeading, useSurfaceHeadingId } from './information'
+import { EvidenceSummary, type EvidenceSummaryItem, SourceLine, SurfaceHeading, useSurfaceHeadingId } from './information'
 import type { SemanticRecord } from './semantic'
 
 export type ComparisonSurfaceRole = 'baseline' | 'current' | 'candidate'
@@ -20,10 +20,7 @@ export type ComparisonSurfaceMetric = Readonly<{
   difference?: string | null
 }>
 
-export type ComparisonSurfaceEvidence = Readonly<{
-  label: string
-  detail: string
-}>
+export type ComparisonSurfaceEvidence = EvidenceSummaryItem
 
 export type ComparisonSurfaceProps = Readonly<{
   id?: string
@@ -103,16 +100,7 @@ export function ComparisonSurface({
         </table>
       </div>
 
-      {evidence.length > 0 ? (
-        <details className="k-dashboard-brief" data-comparison-stage="evidence">
-          <summary>{evidenceLabel}</summary>
-          <ul>
-            {evidence.map((item) => (
-              <li key={`${item.label}:${item.detail}`}><strong>{item.label}:</strong> {item.detail}</li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
+      <EvidenceSummary label={evidenceLabel} items={evidence} comparisonStage="evidence" />
     </section>
   )
 }
