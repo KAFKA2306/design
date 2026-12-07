@@ -23,12 +23,6 @@ export type JourneyRecommendationInput = Readonly<{
   currentOrder?: readonly JourneyAction[]
 }>
 
-export type JourneyPatternId =
-  | 'review-and-act'
-  | 'compare-and-decide'
-  | 'investigate-before-action'
-  | 'execute-and-check'
-
 export type JourneyPattern = Readonly<{
   id: JourneyPatternId
   label: string
@@ -46,7 +40,9 @@ const PATTERN_SPECS = [
   ['compare-and-decide', 'Compare and decide', ['inspect', 'compare', 'decide', 'act', 'investigate']],
   ['investigate-before-action', 'Investigate before action', ['inspect', 'investigate', 'compare', 'decide', 'act']],
   ['execute-and-check', 'Execute and check', ['inspect', 'act', 'investigate']],
-] as const satisfies readonly (readonly [JourneyPatternId, string, readonly JourneyAction[]])[]
+] as const satisfies readonly (readonly [string, string, readonly JourneyAction[]])[]
+
+export type JourneyPatternId = (typeof PATTERN_SPECS)[number][0]
 
 export const JOURNEY_PATTERNS: readonly JourneyPattern[] = Object.freeze(
   PATTERN_SPECS.map(([id, label, actions]) => Object.freeze({ id, label, actions: Object.freeze(actions) })),
@@ -135,15 +131,17 @@ export function recommendJourneyPatterns(
   if (!Number.isInteger(limit) || limit < 1) throw new Error('journey recommendation limit must be a positive integer')
 
   const scores = actionScores(input)
-  const total = JOURNEY_ACTIONS.reduce((sum, action) => sum + (scores.get(action) ?? 0), 0)
+  const total = Array.from(scores.values()).reduce((sum, score) => sum + score, 0)
   if (total <= 0) throw new Error('journey recommendation requires at least one positive evidence or usage signal')
 
   return JOURNEY_PATTERNS.map((pattern) => {
-    const matchedActions = pattern.actions.filter((action) => (scores.get(action) ?? 0) > 0)
-    const patternSignal = pattern.actions.reduce((sum, action) => sum + (scores.get(action) ?? 0), 0)
-    const precision = patternSignal / pattern.actions.length
-    const coverage = patternSignal / total
-    const components = [precision, coverage]
+    const matchedActions: JourneyAction[] = []
+    const patternSignal = pattern.actions.reduce((sum, action) => {
+      const score = scores.get(action) ?? 0
+      if (score > 0) matchedActions.push(action)
+      return sum + score
+    }, 0)
+    const components = [patternSignal / pattern.actions.length, patternSignal / total]
     if (input.currentOrder?.length) components.push(orderedOverlap(input.currentOrder, pattern.actions))
     return {
       pattern,
