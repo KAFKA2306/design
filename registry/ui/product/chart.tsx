@@ -90,23 +90,18 @@ function ScatterTooltip({
   )
 }
 
-function ChartLegend({ variant }: { variant: 'line' | 'bar' | 'scatter' }) {
-  if (variant === 'bar') {
-    return <div className="k-chart-legend" data-chart-variant="bar"><span data-series="contribution">Contribution</span></div>
-  }
-  if (variant === 'scatter') {
-    return (
-      <div className="k-chart-legend" data-chart-variant="scatter" aria-label="Series legend">
-        <span data-series="frontier">Frontier</span>
-        <span data-series="portfolio">Current</span>
-        <span data-series="target">Target</span>
-      </div>
-    )
-  }
+const seriesLabels = {
+  bar: { contribution: 'Contribution' },
+  scatter: { frontier: 'Frontier', portfolio: 'Current', target: 'Target' },
+  line: { actual: 'Actual', forecast: 'Forecast' },
+} as const
+
+function ChartLegend({ variant }: { variant: keyof typeof seriesLabels }) {
   return (
-    <div className="k-chart-legend" data-chart-variant="line" aria-label="Series legend">
-      <span data-series="actual">Actual</span>
-      <span data-series="forecast">Forecast</span>
+    <div className="k-chart-legend" data-chart-variant={variant} aria-label={variant === 'bar' ? undefined : 'Series legend'}>
+      {Object.entries(seriesLabels[variant]).map(([series, label]) => (
+        <span key={series} data-series={series}>{label}</span>
+      ))}
     </div>
   )
 }
@@ -122,22 +117,23 @@ export function ChartFrame(props: ChartFrameProps) {
         <XAxis type="number" tick={{ fill: 'var(--k-color-muted-foreground)', fontSize: 12 }} tickLine={false} axisLine={{ stroke: 'var(--k-color-border)' }} />
         <YAxis type="category" dataKey="label" width={88} tick={{ fill: 'var(--k-color-muted-foreground)', fontSize: 12 }} tickLine={false} axisLine={false} />
         <Tooltip cursor={{ fill: 'color-mix(in srgb, var(--k-color-accent) 12%, transparent)' }} content={<ChartTooltip unit={props.unit} />} isAnimationActive={false} />
-        <Bar dataKey="value" name="Contribution" fill="var(--k-color-primary)" isAnimationActive={false} />
+        <Bar dataKey="value" name={seriesLabels.bar.contribution} fill="var(--k-color-primary)" isAnimationActive={false} />
       </BarChart>
     )
   } else if (props.variant === 'scatter') {
-    const frontier = props.data.filter((point) => point.series === 'frontier')
-    const portfolio = props.data.filter((point) => point.series === 'portfolio')
-    const target = props.data.filter((point) => point.series === 'target')
+    const points: Record<ScatterPoint['series'], ScatterPoint[]> = { frontier: [], portfolio: [], target: [] }
+    for (const point of props.data) {
+      if (Object.hasOwn(points, point.series)) points[point.series].push(point)
+    }
     plot = (
       <ScatterChart margin={{ top: 8, right: 12, bottom: 8, left: 0 }} accessibilityLayer>
         <CartesianGrid stroke="var(--k-color-border)" strokeDasharray="2 2" />
         <XAxis type="number" dataKey="x" name={props.xLabel ?? 'Risk'} tick={{ fill: 'var(--k-color-muted-foreground)', fontSize: 12 }} tickLine={false} axisLine={{ stroke: 'var(--k-color-border)' }} />
         <YAxis type="number" dataKey="y" name={props.yLabel ?? 'Return'} width={48} tick={{ fill: 'var(--k-color-muted-foreground)', fontSize: 12 }} tickLine={false} axisLine={false} />
         <Tooltip cursor={{ stroke: 'var(--k-color-muted-foreground)', strokeWidth: 1 }} content={<ScatterTooltip xLabel={props.xLabel} yLabel={props.yLabel} />} isAnimationActive={false} />
-        <Scatter name="Frontier" data={frontier} fill="var(--k-color-muted-foreground)" line={{ stroke: 'var(--k-color-muted-foreground)', strokeWidth: 1 }} isAnimationActive={false} />
-        <Scatter name="Current" data={portfolio} fill="var(--k-color-primary)" isAnimationActive={false} />
-        <Scatter name="Target" data={target} fill="var(--k-color-accent)" isAnimationActive={false} />
+        <Scatter name={seriesLabels.scatter.frontier} data={points.frontier} fill="var(--k-color-muted-foreground)" line={{ stroke: 'var(--k-color-muted-foreground)', strokeWidth: 1 }} isAnimationActive={false} />
+        <Scatter name={seriesLabels.scatter.portfolio} data={points.portfolio} fill="var(--k-color-primary)" isAnimationActive={false} />
+        <Scatter name={seriesLabels.scatter.target} data={points.target} fill="var(--k-color-accent)" isAnimationActive={false} />
       </ScatterChart>
     )
   } else {
@@ -147,8 +143,8 @@ export function ChartFrame(props: ChartFrameProps) {
         <XAxis dataKey="label" tick={{ fill: 'var(--k-color-muted-foreground)', fontSize: 12 }} tickLine={false} axisLine={{ stroke: 'var(--k-color-border)' }} />
         <YAxis width={48} tick={{ fill: 'var(--k-color-muted-foreground)', fontSize: 12 }} tickLine={false} axisLine={false} />
         <Tooltip cursor={{ stroke: 'var(--k-color-muted-foreground)', strokeWidth: 1 }} content={<ChartTooltip unit={props.unit} />} isAnimationActive={false} />
-        <Line type="linear" dataKey="actual" name="Actual" stroke="var(--k-color-primary)" strokeWidth={2} dot={false} activeDot={{ r: 3 }} isAnimationActive={false} connectNulls={false} />
-        <Line type="linear" dataKey="forecast" name="Forecast" stroke="var(--k-color-accent)" strokeWidth={2} strokeDasharray="5 3" dot={false} activeDot={{ r: 3 }} isAnimationActive={false} connectNulls={false} />
+        <Line type="linear" dataKey="actual" name={seriesLabels.line.actual} stroke="var(--k-color-primary)" strokeWidth={2} dot={false} activeDot={{ r: 3 }} isAnimationActive={false} connectNulls={false} />
+        <Line type="linear" dataKey="forecast" name={seriesLabels.line.forecast} stroke="var(--k-color-accent)" strokeWidth={2} strokeDasharray="5 3" dot={false} activeDot={{ r: 3 }} isAnimationActive={false} connectNulls={false} />
       </LineChart>
     )
   }
