@@ -20,11 +20,11 @@ export const MANAGED_SOURCES = Object.freeze([
   { source: 'scripts/conformance-policy.mjs', target: 'conformance-policy.mjs' },
 ])
 
-function sha256(value) {
+export function sha256(value) {
   return createHash('sha256').update(value).digest('hex')
 }
 
-function stableStringify(value) {
+export function stableStringify(value) {
   if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
   if (value && typeof value === 'object') {
     return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(',')}}`
@@ -32,7 +32,7 @@ function stableStringify(value) {
   return JSON.stringify(value)
 }
 
-function toPosix(relativePath) {
+export function toPosix(relativePath) {
   return relativePath.split(path.sep).join('/')
 }
 
@@ -48,7 +48,7 @@ function assertExactKeys(value, allowed, label) {
   for (const key of Object.keys(value)) if (!allowed.has(key)) throw new Error(`${label} has unknown field: ${key}`)
 }
 
-function readJson(filePath, label) {
+export function readJson(filePath, label) {
   try {
     return JSON.parse(fs.readFileSync(filePath, 'utf8'))
   } catch (error) {
@@ -56,7 +56,7 @@ function readJson(filePath, label) {
   }
 }
 
-function resolveWithin(root, relativePath, label) {
+export function resolveWithin(root, relativePath, label) {
   if (typeof relativePath !== 'string' || relativePath.length === 0) throw new Error(`${label} must be a non-empty relative path`)
   if (path.isAbsolute(relativePath)) throw new Error(`${label} must be relative: ${relativePath}`)
   const resolvedRoot = path.resolve(root)
@@ -65,7 +65,7 @@ function resolveWithin(root, relativePath, label) {
   return resolved
 }
 
-function validateConfig(config) {
+export function validateConfig(config) {
   assertPlainObject(config, CONFIG_NAME)
   assertExactKeys(config, CONFIG_KEYS, CONFIG_NAME)
   if (config.schemaVersion !== 1) throw new Error(`${CONFIG_NAME}.schemaVersion must be 1`)
@@ -76,7 +76,7 @@ function validateConfig(config) {
   return config
 }
 
-function validateLock(lock) {
+export function validateLock(lock) {
   assertPlainObject(lock, LOCK_NAME)
   assertExactKeys(lock, LOCK_KEYS, LOCK_NAME)
   if (lock.schemaVersion !== 1) throw new Error(`${LOCK_NAME}.schemaVersion must be 1`)
@@ -95,6 +95,15 @@ function validateLock(lock) {
   assertExactKeys(lock.integration, new Set(['cssEntry', 'blockHash']), `${LOCK_NAME}.integration`)
   if (typeof lock.integration.cssEntry !== 'string' || lock.integration.cssEntry.length === 0 || !SHA64.test(lock.integration.blockHash ?? '')) throw new Error(`${LOCK_NAME}.integration is invalid`)
   return lock
+}
+
+export function loadConsumerConfig(consumerRoot) {
+  const configPath = path.join(consumerRoot, CONFIG_NAME)
+  const config = validateConfig(readJson(configPath, CONFIG_NAME))
+  resolveWithin(consumerRoot, config.cssEntry, `${CONFIG_NAME}.cssEntry`)
+  resolveWithin(consumerRoot, config.managedDir, `${CONFIG_NAME}.managedDir`)
+  if (config.logo !== undefined) resolveWithin(consumerRoot, config.logo, `${CONFIG_NAME}.logo`)
+  return { config, configPath }
 }
 
 function expectedManagedPaths(config) {
@@ -128,10 +137,7 @@ export function checkPortableConsumer(consumerPath) {
   const consumerRoot = path.resolve(consumerPath)
   if (!fs.existsSync(consumerRoot) || !fs.statSync(consumerRoot).isDirectory()) throw new Error(`Consumer directory does not exist: ${consumerRoot}`)
 
-  const config = validateConfig(readJson(path.join(consumerRoot, CONFIG_NAME), CONFIG_NAME))
-  resolveWithin(consumerRoot, config.cssEntry, `${CONFIG_NAME}.cssEntry`)
-  resolveWithin(consumerRoot, config.managedDir, `${CONFIG_NAME}.managedDir`)
-  if (config.logo !== undefined) resolveWithin(consumerRoot, config.logo, `${CONFIG_NAME}.logo`)
+  const { config } = loadConsumerConfig(consumerRoot)
 
   const errors = []
   const lockPath = path.join(consumerRoot, LOCK_NAME)
