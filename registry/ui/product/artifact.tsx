@@ -45,16 +45,11 @@ export function ArtifactGallery({ items }: { items: readonly ArtifactItem[] }) {
   const boundedIndex = items.length === 0 ? 0 : Math.min(selectedIndex, items.length - 1)
   const selected = items[boundedIndex]
 
-  function move(delta: number) {
-    if (items.length < 2) return
-    setSelectedIndex((current) => (current + delta + items.length) % items.length)
-  }
-
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault()
-      move(event.key === 'ArrowLeft' ? -1 : 1)
-    }
+    if (!(event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return
+    event.preventDefault()
+    const delta = event.key === 'ArrowLeft' ? -1 : 1
+    if (items.length > 1) setSelectedIndex((current) => (current + delta + items.length) % items.length)
   }
 
   if (items.length === 0) return <ArtifactViewer alt="Missing artifact" status="missing" />
