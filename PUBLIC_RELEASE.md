@@ -1,9 +1,8 @@
-# Public release boundary
+<a id="public-release-boundary"></a>
+# 公開リポジトリに置けるもの
 
-This repository is a public design-system authority. It must contain reusable design source, schemas, tests, workflows, and explicitly synthetic fixtures only.
+公開するのは、再利用できるデザインのソース、スキーマ、テスト、ワークフロー、合成データと明記したテスト素材です。合成データは本番の実績として扱いません。
 
-Do not commit employer, customer, or private-project names or data; personal data; credentials; API keys; access tokens; private keys; internal hostnames; private URLs; raw telemetry; or proprietary business/data logic.
+勤務先・顧客・非公開プロジェクトの名前やデータ、個人情報、認証情報（APIキー・アクセストークン・秘密鍵を含む）、内部ホスト名、非公開URL、生のテレメトリー、非公開の業務・データ処理ロジックはコミットしません。
 
-Synthetic fixtures must say that they are synthetic and must not be presented as production evidence.
-
-The `Public safety` workflow scans full reachable Git history for secrets. A failed scan blocks publication and deployment work; findings must be removed from history or otherwise resolved before release.
+[Public safety](.github/workflows/public-safety.yml) は参照できるGit履歴全体を走査します。指摘が出たら公開・デプロイを止め、該当データを履歴から取り除くか、指摘を解消してから再開します。
