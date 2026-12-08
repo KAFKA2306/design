@@ -21,6 +21,8 @@ export function SurfaceHeading({ headingId, eyebrow, title }: {
   )
 }
 
+const metricNumberFormat = new Intl.NumberFormat()
+
 export function Metric({
   fact,
   formatValue,
@@ -32,8 +34,6 @@ export function Metric({
   const kind = fieldString(fact, 'kind') ?? 'unverified'
   const unit = fieldString(fact, 'unit')
   const value = fieldNumber(fact, 'value')
-  const text = fieldString(fact, 'text')
-  const formatted = value === undefined ? text ?? '—' : (formatValue?.(value) ?? new Intl.NumberFormat().format(value))
 
   return (
     <div className="k-metric" data-kind={kind}>
@@ -43,9 +43,9 @@ export function Metric({
       </span>
       <span className="k-metric-value">
         {value === undefined ? (
-          formatted
+          fieldString(fact, 'text') ?? '—'
         ) : (
-          <data value={String(value)} data-raw-value={String(value)}>{formatted}</data>
+          <data value={value} data-raw-value={value}>{formatValue?.(value) ?? metricNumberFormat.format(value)}</data>
         )}
         {unit ? <span className="k-metric-unit"> {unit}</span> : null}
       </span>
