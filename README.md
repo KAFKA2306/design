@@ -51,7 +51,7 @@ pnpm dev
 <a id="consumer-adoption"></a>
 ## 自分のプロジェクトに導入する
 
-共通CSSを使うには、**導入先で設定を作り、design側で同期する。** Reactの部品は同期と別に、[UIレジストリ](registry.json)から必要なものを選ぶ。
+共通CSSは導入先で版と置き場を指定し、design側から同期する。Reactの部品は別途[UIレジストリ](registry.json)から選ぶ。
 
 ### 1. 導入先で設定する
 
@@ -60,10 +60,8 @@ pnpm dev
 | 設定 | 指定するもの |
 | --- | --- |
 | `designSha` | 採用するdesignのコミット。40文字すべてを記入 |
-| `cssEntry` | アプリがすでに読み込んでいるCSSファイル |
-| `managedDir` | 共通のCSSなどを生成する場所 |
-
-`cssEntry` と `managedDir` は、導入先のルートからの相対パス。
+| `cssEntry` | アプリが読み込む既存CSS。導入先ルートからの相対パス |
+| `managedDir` | 共通CSSなどの生成先。導入先ルートからの相対パス |
 
 ```json
 {
@@ -77,15 +75,16 @@ pnpm dev
 
 ### 2. design側で同期する
 
-`designSha` で指定したコミットをdesign側で開き、導入先を指定して実行する。指定と実行元の版が違うと同期は止まる。
+designを `designSha` の版に揃えて、同期したあとに適合を確認する。版が違うと同期は止まる。
 
 ```bash
 pnpm sync --consumer "/path/to/your-project"
+pnpm conformance --consumer "/path/to/your-project"
 ```
 
-同期は共通CSSと適合確認用のスクリプトを導入先へ配置し、`design.lock.json` に版を記録する。`cssEntry` では共通CSSを読み込む区画だけを更新する。
+同期すると共通CSSと確認用スクリプトが配置され、版は `design.lock.json` に残る。既存CSSは共通CSSを読み込む区画だけが変わる。
 
-共通の見た目を変えるときはdesign側の正本を直し、導入先の `designSha` を更新して再同期する。
+共通の見た目を変えたら、導入先の `designSha` を新しい版に替え、同じ手順で同期・確認する。
 
 利用状況を画面設計に使う場合は、集計済みの値だけをProduct UIに渡し、操作ログの原本は各プロジェクトに残す。
 
