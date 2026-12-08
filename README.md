@@ -51,7 +51,7 @@ pnpm dev
 <a id="consumer-adoption"></a>
 ## 自分のプロジェクトに導入する
 
-共通UIを取り込むには、**導入先で設定を作り、design側で同期する。**
+共通CSSを使うには、**導入先で設定を作り、design側で同期する。** Reactの部品は同期と別に、[UIレジストリ](registry.json)から必要なものを選ぶ。
 
 ### 1. 導入先で設定する
 
@@ -83,7 +83,7 @@ pnpm dev
 pnpm sync --consumer "/path/to/your-project"
 ```
 
-同期すると `design.lock.json` と共通CSSが生成される。既存の `cssEntry` に共通CSSを読み込む区画が入り、区画外のCSSはそのまま残る。
+同期は共通CSSと適合確認用のスクリプトを導入先へ配置し、`design.lock.json` に版を記録する。`cssEntry` では共通CSSを読み込む区画だけを更新する。
 
 共通の見た目を変えるときはdesign側の正本を直し、導入先の `designSha` を更新して再同期する。
 
