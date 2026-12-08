@@ -1,15 +1,19 @@
 # Graphitiの知見を共通UIに取り込む
 
-**Graphitiで根拠を探し、採用した設計はこのリポジトリで管理する。** 変更先は既存のトークン・コンポーネント・操作パターン。導入先が読むのは、引き続きこのリポジトリのレジストリとトークン。
+Graphitiで根拠を探し、採用した変更はこのリポジトリのトークン・部品・操作パターンに反映する。導入先はここで公開するレジストリとトークンを使う。
 
 ## 候補を作る
 
-Graphitiの知見は `candidate` として扱う。候補には、根拠を読んだ版と、変更先を見た版を分けて記す。
+`candidate.json` に、根拠の版と変更先の版を別々に記す。
 
-- **根拠**：元のリポジトリ、コミット、ファイルのパス、Graphitiの識別子、観測日時。
-- **変更先**：ファイルと、観測時点の内容を表すGit blob SHA。
+| 項目 | 入れるもの |
+| --- | --- |
+| `provenance` | 元リポジトリ（`repo`）、40桁のコミットSHA（`commit`）、根拠のパス（`evidence`）、GraphitiのID（`graphitiId`）、観測日時（`observedAt`） |
+| `target` | 種別（`kind`：`token`／`component`／`interaction`）と変更先（`authorityPath`） |
+| `expectedAuthorityHash` | 観測時点の変更先ファイルのGit blob SHA |
+| `status`／`sourceState` | `candidate`／`active` |
 
-候補の `expectedAuthorityHash` は、観測した版で `git hash-object <authority-file>` を実行して得る。対象が `registry.json#kafka-button` なら `registry.json` を指定する。現在のSHAはスクリプトが手元のファイルから計算するため、候補に `currentAuthorityHash` は入れない。
+SHAは観測した版で `git hash-object <authority-file>` を実行して得る。変更先が `registry.json#kafka-button` なら `registry.json` を指定する。現在のSHAはスクリプトが計算するので、`currentAuthorityHash` は候補に入れない。
 
 ## 根拠を読み、設計に反映する
 
@@ -17,6 +21,4 @@ Graphitiの知見は `candidate` として扱う。候補には、根拠を読�
 node scripts/graphiti-design-promotion.mjs <candidate.json>
 ```
 
-スクリプトは出典の記載形式、変更先のファイルとレジストリ項目の存在、現在のSHAとの一致を確かめる。出典が欠けた候補、訂正・置換済みの知見、変更先が消えた候補、SHAが古い候補は通さない。
-
-採用する人は、元のコミット、根拠の内容、Graphitiでの最新の状態を読む。採用したルールは既存の正本に直接反映する。
+このコマンドは出典の記載形式と、変更先の存在・現在のSHAを照合する。訂正・置換済みの知見や、観測後に変更されたファイルはここで止まる。照合が通ったら元のコミットとGraphitiの最新状態を読み、根拠が今の設計にも当てはまる場合だけ正本を変える。
