@@ -78,30 +78,34 @@ function orderedOverlap(current: readonly JourneyAction[], target: readonly Jour
   return matched / Math.max(current.length, target.length)
 }
 
+function meanByAction<T extends { action: JourneyAction }>(items: readonly T[], score: (item: T) => number) {
+  const groups = new Map<JourneyAction, { total: number; count: number }>()
+  for (const item of items) {
+    const value = score(item)
+    const group = groups.get(item.action) ?? { total: 0, count: 0 }
+    group.total += value
+    group.count += 1
+    groups.set(item.action, group)
+  }
+  return groups
+}
+
 function actionScores(input: JourneyRecommendationInput) {
   if (!Array.isArray(input.evidence) || !Array.isArray(input.usage)) {
     throw new Error('journey recommendation input must provide evidence and usage arrays')
   }
 
-  const structural = new Map<JourneyAction, number[]>()
-  const usage = new Map<JourneyAction, number[]>()
-
-  for (const item of input.evidence) {
+  const structural = meanByAction(input.evidence, (item) => {
     assertJourneyAction(item.action, 'journey structural evidence')
     assertUnitInterval(item.strength, 'journey structural evidence strength')
-    const values = structural.get(item.action) ?? []
-    values.push(item.strength)
-    structural.set(item.action, values)
-  }
-
-  for (const item of input.usage) {
+    return item.strength
+  })
+  const usage = meanByAction(input.usage, (item) => {
     assertJourneyAction(item.action, 'journey usage aggregate')
     assertUnitInterval(item.importance, 'journey usage importance')
     assertUnitInterval(item.frequency, 'journey usage frequency')
-    const values = usage.get(item.action) ?? []
-    values.push(mean([item.importance, item.frequency]))
-    usage.set(item.action, values)
-  }
+    return (item.importance + item.frequency) / 2
+  })
 
   if (input.currentOrder !== undefined) {
     for (const action of input.currentOrder) assertJourneyAction(action, 'journey current order')
@@ -110,8 +114,8 @@ function actionScores(input: JourneyRecommendationInput) {
   return new Map(
     JOURNEY_ACTIONS.map((action) => {
       const components = [structural, usage].flatMap((group) => {
-        const values = group.get(action)
-        return values ? [mean(values)] : []
+        const summary = group.get(action)
+        return summary ? [summary.total / summary.count] : []
       })
       return [action, components.length ? mean(components) : 0] as const
     }),
