@@ -7,17 +7,13 @@ export function readTokens() {
   return JSON.parse(fs.readFileSync(TOKEN_PATH, 'utf8'));
 }
 
-function isToken(node) {
-  return node && typeof node === 'object' && Object.hasOwn(node, '$value');
-}
-
 export function flattenTokens(root) {
   const out = new Map();
   function walk(node, path = [], inheritedType = undefined) {
     if (!node || typeof node !== 'object' || Array.isArray(node)) return;
     const type = node.$type ?? inheritedType;
-    if (isToken(node)) {
-      out.set(path.join('.'), { ...node, $type: node.$type ?? inheritedType });
+    if (Object.hasOwn(node, '$value')) {
+      out.set(path.join('.'), { ...node, $type: type });
       return;
     }
     for (const [key, value] of Object.entries(node)) {
