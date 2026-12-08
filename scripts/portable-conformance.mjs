@@ -113,17 +113,32 @@ function expectedManagedPaths(config) {
   }))
 }
 
-function buildIntegration(consumerRoot, config, managed) {
+/**
+ * @template {{ source: string }} Asset
+ * @param {string} consumerRoot
+ * @param {{ cssEntry: string }} config
+ * @param {Asset[]} managed
+ * @param {(asset: Asset) => string} targetPath
+ */
+export function buildIntegrationBlock(consumerRoot, config, managed, targetPath) {
   const cssEntryPath = resolveWithin(consumerRoot, config.cssEntry, `${CONFIG_NAME}.cssEntry`)
   const cssDir = path.dirname(cssEntryPath)
   const imports = managed.filter(({ source }) => source.endsWith('.css')).map((item) => {
-    const targetPath = resolveWithin(consumerRoot, item.consumerPath, `managed target ${item.target}`)
-    let relative = toPosix(path.relative(cssDir, targetPath))
+    let relative = toPosix(path.relative(cssDir, targetPath(item)))
     if (!relative.startsWith('.')) relative = `./${relative}`
     return `@import "${relative}";`
   })
   const block = `${MANAGED_START}\n${imports.join('\n')}\n${MANAGED_END}`
   return { cssEntryPath, block, blockHash: sha256(block) }
+}
+
+/** @param {{ cssEntryPath: string, block: string }} integration */
+export function integrationError({ cssEntryPath, block }) {
+  if (!fs.existsSync(cssEntryPath)) return 'configured CSS entry is missing'
+  const cssEntry = fs.readFileSync(cssEntryPath, 'utf8')
+  if (cssEntry.split(MANAGED_START).length !== 2 || cssEntry.split(MANAGED_END).length !== 2 || !cssEntry.includes(block)) {
+    return 'canonical managed import block is missing, duplicated, or edited'
+  }
 }
 
 function expectedLogoHash(consumerRoot, config) {
@@ -182,18 +197,14 @@ export function checkPortableConsumer(consumerPath) {
     if (lock.manifestHash !== sha256(stableStringify(manifest))) push(errors, 'managed-file-drift', LOCK_NAME, 'manifestHash does not match managed files')
   }
 
-  const integration = buildIntegration(consumerRoot, config, expectedManaged)
+  const integration = buildIntegrationBlock(consumerRoot, config, expectedManaged, (item) => (
+    resolveWithin(consumerRoot, item.consumerPath, `managed target ${item.target}`)
+  ))
   if (lock.integration.cssEntry !== toPosix(config.cssEntry) || lock.integration.blockHash !== integration.blockHash) {
     push(errors, 'managed-file-drift', LOCK_NAME, 'integration does not match canonical CSS import block')
   }
-  if (!fs.existsSync(integration.cssEntryPath)) {
-    push(errors, 'managed-file-drift', config.cssEntry, 'configured CSS entry is missing')
-  } else {
-    const cssEntry = fs.readFileSync(integration.cssEntryPath, 'utf8')
-    const starts = cssEntry.split(MANAGED_START).length - 1
-    const ends = cssEntry.split(MANAGED_END).length - 1
-    if (starts !== 1 || ends !== 1 || !cssEntry.includes(integration.block)) push(errors, 'managed-file-drift', config.cssEntry, 'canonical managed import block is missing, duplicated, or edited')
-  }
+  const cssError = integrationError(integration)
+  if (cssError) push(errors, 'managed-file-drift', config.cssEntry, cssError)
 
   return [...errors, ...scanConformancePolicy(consumerRoot, config)]
 }

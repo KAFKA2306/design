@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  CONFIG_NAME, LOCK_NAME, MANAGED_START, MANAGED_END, MANAGED_SOURCES,
+  CONFIG_NAME, MANAGED_SOURCES, buildIntegrationBlock as buildPortableIntegrationBlock,
   loadConsumerConfig, resolveWithin, sha256, stableStringify, toPosix,
 } from './portable-conformance.mjs'
 
@@ -46,16 +46,13 @@ export function buildResolvedManifest(consumerRoot, config) {
   return { managedFiles, manifest, manifestHash: sha256(stableStringify(manifest)) }
 }
 
+/**
+ * @param {string} consumerRoot
+ * @param {{ cssEntry: string }} config
+ * @param {{ source: string, targetPath: string }[]} managedFiles
+ */
 export function buildIntegrationBlock(consumerRoot, config, managedFiles) {
-  const cssEntryPath = resolveWithin(consumerRoot, config.cssEntry, `${CONFIG_NAME}.cssEntry`)
-  const cssDir = path.dirname(cssEntryPath)
-  const imports = managedFiles.filter(({ source }) => source.endsWith('.css')).map(({ targetPath }) => {
-    let relative = toPosix(path.relative(cssDir, targetPath))
-    if (!relative.startsWith('.')) relative = `./${relative}`
-    return `@import "${relative}";`
-  })
-  const block = `${MANAGED_START}\n${imports.join('\n')}\n${MANAGED_END}`
-  return { cssEntryPath, block, blockHash: sha256(block) }
+  return buildPortableIntegrationBlock(consumerRoot, config, managedFiles, (item) => item.targetPath)
 }
 
 export function resolveConsumerIntegration(consumerPath) {

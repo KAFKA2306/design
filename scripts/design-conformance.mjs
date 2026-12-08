@@ -4,8 +4,6 @@ import { fileURLToPath } from 'node:url'
 import {
   CONFIG_NAME,
   LOCK_NAME,
-  MANAGED_END,
-  MANAGED_START,
   currentDesignSha,
   expectedLock,
   parseConsumerArgument,
@@ -16,6 +14,7 @@ import {
   toPosix,
   validateLock,
 } from './adoption-contract.mjs'
+import { integrationError } from './portable-conformance.mjs'
 import { scanConformancePolicy } from './conformance-policy.mjs'
 import { structuredViolationBundleFromConformanceErrors } from './violation-contract.mjs'
 
@@ -51,16 +50,8 @@ export function checkConsumer(consumerPath) {
     if (actualHash !== item.sha256) push(errors, 'managed-file-drift', item.consumerPath, 'managed file was edited or is stale')
   }
 
-  if (!fs.existsSync(integration.cssEntryPath)) {
-    push(errors, 'managed-file-drift', config.cssEntry, 'configured CSS entry is missing')
-  } else {
-    const cssEntry = fs.readFileSync(integration.cssEntryPath, 'utf8')
-    const starts = cssEntry.split(MANAGED_START).length - 1
-    const ends = cssEntry.split(MANAGED_END).length - 1
-    if (starts !== 1 || ends !== 1 || !cssEntry.includes(integration.block)) {
-      push(errors, 'managed-file-drift', config.cssEntry, 'canonical managed import block is missing, duplicated, or edited')
-    }
-  }
+  const cssError = integrationError(integration)
+  if (cssError) push(errors, 'managed-file-drift', config.cssEntry, cssError)
 
   return [...errors, ...scanConformancePolicy(consumerRoot, config)]
 }
