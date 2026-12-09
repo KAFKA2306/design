@@ -21,4 +21,4 @@ SHAは観測した版で `git hash-object <authority-file>` を実行して得�
 node scripts/graphiti-design-promotion.mjs <candidate.json>
 ```
 
-このコマンドは出典の記載形式と、変更先の存在・現在のSHAを照合する。訂正・置換済みの知見や、観測後に変更されたファイルはここで止まる。照合が通ったら元のコミットとGraphitiの最新状態を読み、根拠が今の設計にも当てはまる場合だけ正本を変える。
+候補JSONの出典欄と変更先の版を照合する。`sourceState` の記載が `corrected`・`superseded` の場合や、変更先の版が違う場合は停止する。通過後、元のコミットとGraphitiの最新状態を読み、根拠が今の設計に当てはまる場合だけ正本に反映する。
