@@ -4,7 +4,11 @@ import path from 'node:path'
 const CONFIG_NAME = 'design.config.json'
 const LOCK_NAME = 'design.lock.json'
 const SKIP_DIRS = new Set(['.git', '.docusaurus', 'node_modules', 'dist', 'build', 'site', 'coverage'])
-const SOURCE_EXTENSIONS = new Set(['.css', '.scss', '.sass', '.less', '.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs', '.yml', '.yaml'])
+const scanByExtension = {
+  '.css': scanCss, '.scss': scanCss, '.sass': scanCss, '.less': scanCss,
+  '.js': scanCode, '.jsx': scanCode, '.ts': scanCode, '.tsx': scanCode, '.mjs': scanCode, '.cjs': scanCode,
+  '.yml': scanWorkflow, '.yaml': scanWorkflow,
+}
 const CORE_COMPONENTS = new Set(['button.tsx', 'input.tsx', 'dialog.tsx', 'tabs.tsx', 'product-ui.tsx'])
 
 export const CONFORMANCE_EXPECTATIONS = Object.freeze({
@@ -28,7 +32,7 @@ function walk(root, relativeDir = '') {
       if (SKIP_DIRS.has(entry.name)) return []
       return walk(root, relativePath)
     }
-    if (!entry.isFile() || !SOURCE_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) return []
+    if (!entry.isFile() || !Object.hasOwn(scanByExtension, path.extname(entry.name).toLowerCase())) return []
     return [relativePath]
   })
 }
@@ -116,9 +120,7 @@ export function scanConformancePolicy(consumerPath, config) {
 
   for (const relativePath of files) {
     const extension = path.extname(relativePath).toLowerCase()
-    if (['.css', '.scss', '.sass', '.less'].includes(extension)) scanCss(errors, consumerRoot, relativePath)
-    if (['.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs'].includes(extension)) scanCode(errors, consumerRoot, relativePath)
-    if (['.yml', '.yaml'].includes(extension)) scanWorkflow(errors, consumerRoot, relativePath)
+    scanByExtension[extension](errors, consumerRoot, relativePath)
   }
 
   return errors
