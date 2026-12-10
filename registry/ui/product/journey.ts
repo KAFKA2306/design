@@ -62,10 +62,6 @@ function assertUnitInterval(value: number, label: string) {
   }
 }
 
-function mean(values: readonly number[]) {
-  return values.reduce((sum, value) => sum + value, 0) / values.length
-}
-
 function orderedOverlap(current: readonly JourneyAction[], target: readonly JourneyAction[]) {
   let targetIndex = 0
   let matched = 0
@@ -113,11 +109,9 @@ function actionScores(input: JourneyRecommendationInput) {
 
   return new Map(
     JOURNEY_ACTIONS.map((action) => {
-      const components = [structural, usage].flatMap((group) => {
-        const summary = group.get(action)
-        return summary ? [summary.total / summary.count] : []
-      })
-      return [action, components.length ? mean(components) : 0] as const
+      const groups = [structural.get(action), usage.get(action)].filter((group) => group !== undefined)
+      const sum = groups.reduce((total, group) => total + group.total / group.count, 0)
+      return [action, sum / Math.max(groups.length, 1)] as const
     }),
   )
 }
@@ -145,13 +139,10 @@ export function recommendJourneyPatterns(
       if (score > 0) matchedActions.push(action)
       return sum + score
     }, 0)
-    const components = [patternSignal / pattern.actions.length, patternSignal / total]
-    if (input.currentOrder?.length) components.push(orderedOverlap(input.currentOrder, pattern.actions))
-    return {
-      pattern,
-      score: mean(components),
-      matchedActions,
-    }
+    const signal = patternSignal / pattern.actions.length + patternSignal / total
+    const order = input.currentOrder
+    const score = order?.length ? (signal + orderedOverlap(order, pattern.actions)) / 3 : signal / 2
+    return { pattern, score, matchedActions }
   })
     .sort((left, right) => right.score - left.score || left.pattern.id.localeCompare(right.pattern.id))
     .slice(0, Math.min(limit, JOURNEY_PATTERNS.length))
