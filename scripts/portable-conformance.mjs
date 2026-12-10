@@ -141,7 +141,8 @@ export function integrationError({ cssEntryPath, block }) {
   }
 }
 
-function expectedLogoHash(consumerRoot, config) {
+/** @param {string} consumerRoot @param {{ logo?: string }} config */
+export function logoHash(consumerRoot, config) {
   if (config.logo === undefined) return null
   const logoPath = resolveWithin(consumerRoot, config.logo, `${CONFIG_NAME}.logo`)
   if (!fs.existsSync(logoPath) || !fs.statSync(logoPath).isFile()) throw new Error(`Configured logo is missing: ${config.logo}`)
@@ -167,7 +168,7 @@ export function checkPortableConsumer(consumerPath) {
   if (lock.designSha !== config.designSha) push(errors, 'managed-file-drift', LOCK_NAME, 'design SHA does not match design.config.json')
   if (lock.preset !== config.preset) push(errors, 'managed-file-drift', LOCK_NAME, 'preset does not match design.config.json')
   if (lock.configHash !== sha256(stableStringify(config))) push(errors, 'managed-file-drift', LOCK_NAME, 'configHash does not match design.config.json')
-  if (lock.logoHash !== expectedLogoHash(consumerRoot, config)) push(errors, 'managed-file-drift', LOCK_NAME, 'logoHash does not match configured logo')
+  if (lock.logoHash !== logoHash(consumerRoot, config)) push(errors, 'managed-file-drift', LOCK_NAME, 'logoHash does not match configured logo')
   if (lock.installedRegistryItems.length !== 0) push(errors, 'managed-file-drift', LOCK_NAME, 'portable CSS adoption expects installedRegistryItems to be empty')
 
   const expectedManaged = expectedManagedPaths(config)
@@ -209,17 +210,24 @@ export function checkPortableConsumer(consumerPath) {
   return [...errors, ...scanConformancePolicy(consumerRoot, config)]
 }
 
-function parseConsumerArg(argv) {
-  const index = argv.indexOf('--consumer')
-  if (index === -1 || !argv[index + 1] || argv[index + 1].startsWith('--')) throw new Error(`Usage: node portable-conformance.mjs --consumer <path containing ${CONFIG_NAME}>`)
-  if (argv.length !== index + 2) throw new Error('Unexpected conformance arguments')
-  return argv[index + 1]
+/** @param {string[]} args @param {string} usage @param {string} unexpected */
+export function parseConsumerArgument(args, usage, unexpected) {
+  const index = args.indexOf('--consumer')
+  const consumer = args[index + 1]
+  if (index === -1 || !consumer || consumer.startsWith('--')) throw new Error(usage)
+  if (args.length !== index + 2) throw new Error(unexpected)
+  return consumer
 }
 
 const isCli = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (isCli) {
   try {
-    const errors = checkPortableConsumer(parseConsumerArg(process.argv.slice(2)))
+    const consumer = parseConsumerArgument(
+      process.argv.slice(2),
+      `Usage: node portable-conformance.mjs --consumer <path containing ${CONFIG_NAME}>`,
+      'Unexpected conformance arguments',
+    )
+    const errors = checkPortableConsumer(consumer)
     if (errors.length === 0) console.log('design conformance: ok')
     else {
       for (const error of errors) console.error(`[${error.rule}] ${error.path}: ${error.message}`)

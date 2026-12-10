@@ -4,14 +4,14 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   CONFIG_NAME, MANAGED_SOURCES, buildIntegrationBlock as buildPortableIntegrationBlock,
-  loadConsumerConfig, resolveWithin, sha256, stableStringify, toPosix,
+  loadConsumerConfig, logoHash, resolveWithin, sha256, stableStringify, toPosix,
 } from './portable-conformance.mjs'
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url))
 export const DESIGN_ROOT = path.resolve(scriptDir, '..')
 export {
   CONFIG_NAME, LOCK_NAME, MANAGED_START, MANAGED_END, MANAGED_SOURCES,
-  loadConsumerConfig, readJson, resolveWithin, sha256, stableStringify, toPosix, validateConfig, validateLock,
+  loadConsumerConfig, logoHash, parseConsumerArgument, readJson, resolveWithin, sha256, stableStringify, toPosix, validateConfig, validateLock,
 } from './portable-conformance.mjs'
 
 export function currentDesignSha() {
@@ -71,13 +71,6 @@ export function configHash(config) {
   return sha256(stableStringify(config))
 }
 
-export function logoHash(consumerRoot, config) {
-  if (config.logo === undefined) return null
-  const logoPath = resolveWithin(consumerRoot, config.logo, `${CONFIG_NAME}.logo`)
-  if (!fs.existsSync(logoPath) || !fs.statSync(logoPath).isFile()) throw new Error(`Configured logo is missing: ${config.logo}`)
-  return sha256(fs.readFileSync(logoPath))
-}
-
 export function expectedLock(consumerRoot, config, resolved, integration) {
   return {
     schemaVersion: 1,
@@ -105,13 +98,4 @@ export function assertPinnedToCurrentDesign(config) {
     throw new Error(`${CONFIG_NAME}.designSha=${config.designSha} does not match checked-out design HEAD=${head}`)
   }
   return head
-}
-
-export function parseConsumerArgument(args, usage, unexpected) {
-  const index = args.indexOf('--consumer')
-  if (index === -1 || !args[index + 1] || args[index + 1].startsWith('--')) {
-    throw new Error(usage)
-  }
-  if (args.length !== index + 2) throw new Error(unexpected)
-  return args[index + 1]
 }
