@@ -58,3 +58,19 @@ test('paper theme is explicit, neutral and contains no blue-dominant navy colors
     assert.ok(blue <= Math.max(red, green), `${name} must not be blue-dominant`);
   }
 });
+
+test('ramune theme carries the owner color and keeps text readable on it', () => {
+  const tokens = validateTokens(readTokens());
+  const hex = (name) => resolveToken(`color.ramune.${name}`, tokens).value;
+  const luminance = ({ components }) => components
+    .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const contrast = (a, b) => {
+    const [high, low] = [luminance(hex(a)), luminance(hex(b))].sort((x, y) => y - x);
+    return (high + 0.05) / (low + 0.05);
+  };
+  assert.equal(hex('primary').hex, '#A8DDF4');
+  assert.ok(contrast('foreground', 'primary') >= 4.5);
+  assert.ok(contrast('mutedForeground', 'canvas') >= 4.5);
+  assert.ok(contrast('focus', 'surface') >= 3);
+});

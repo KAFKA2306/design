@@ -102,8 +102,8 @@ function cssName(name) {
 
 export function generateCss(root) {
   const tokens = validateTokens(root);
-  const groups = { shared: [], light: [], dark: [], paper: [] };
-  const themePrefix = /^color\.(light|dark|paper)\./;
+  const groups = { shared: [], light: [], dark: [], paper: [], ramune: [] };
+  const themePrefix = /^color\.(light|dark|paper|ramune)\./;
   for (const name of [...tokens.keys()].sort()) {
     const [prefix, theme] = themePrefix.exec(name) ?? ['', 'shared'];
     const tokenName = prefix ? `color.${name.slice(prefix.length)}` : name;
@@ -117,7 +117,7 @@ export function generateCss(root) {
     ...groups.light,
     '}',
     '',
-    ...['dark', 'paper'].flatMap((theme) => [
+    ...['dark', 'paper', 'ramune'].flatMap((theme) => [
       `[data-theme="${theme}"] {`,
       `  color-scheme: ${theme === 'dark' ? 'dark' : 'light'};`,
       ...groups[theme],

@@ -62,6 +62,21 @@
   --k-color-warning: #8B5912;
 }
 
+[data-theme="ramune"] {
+  color-scheme: light;
+  --k-color-accent: #E6DEF8;
+  --k-color-border: #C9E4F0;
+  --k-color-canvas: #F5FBFE;
+  --k-color-danger: #B91C1C;
+  --k-color-focus: #1D6F96;
+  --k-color-foreground: #17233F;
+  --k-color-muted-foreground: #4A5A73;
+  --k-color-primary: #A8DDF4;
+  --k-color-success: #15803D;
+  --k-color-surface: #FFFFFF;
+  --k-color-warning: #8A5A06;
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
